@@ -4,13 +4,13 @@
 
 ## Auteurs
 
-- Groupe D111
-- g12345 Alice
-- g54321 Bob
+- Groupe D122
+- g60287 Abouchouar Ilias
+- g60992 Zekhini Chouaib
 
 ## Description du Projet
 
-Ce projet est une application Java permettant de gérer ... 
+Ce projet est une application Java permettant de gérer automatiquement les factures importées en utilisant OCR. Il permet d'importer les factures sous formes d'images ou de fichiers PDF, d'extraire les informations essentielles (nom, prénomn, montant, date, fournisseur, TVA...) et de les stocker dans une base de données. 
 
 
 ## Diagramme de Classe
@@ -20,7 +20,7 @@ Le diagramme de classe ci-dessous illustre la structure du modèle de l'applicat
 ![Diagramme de classe](./images/diagramme_classe.png)
 
 ## Choix de l'Architecture
-
+/
 L'architecture retenue pour ce projet est _model-view-controller_. 
 
 
@@ -37,15 +37,16 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
 | Qui       | Description  
 |--         | --
 |Tous       | Analyse du projet.
-|Alice      | Initialisation de Git
-|Bob        | Configuration de l'environnement de développement
+|Ilias      | Description du projet.
+|Chouaib    | Diagramme de classes.
+|Tous       | Création des branches.
+
 
 ### Semaine 2 - 6H
 
 | Qui       | Description  
 |--         | --
-|Alice      | Implémentation de la partie OCR
-|Bob        | Implémentation de la base de données
+
 
 
 ### Semaine 3 - 6H
