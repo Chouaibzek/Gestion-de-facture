@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1">
+    
+    <!-- Barre de recherche -->
+    <top>
+        <HBox alignment="CENTER" prefHeight="45.0" prefWidth="761.0" spacing="10" style="-fx-background-color: #2C3E50; -fx-padding: 10;">
+         <CheckBox mnemonicParsing="false" prefHeight="17.0" prefWidth="187.0" text="Afficher les factures impayées" textFill="WHITE">
+            <HBox.margin>
+               <Insets right="50.0" />
+            </HBox.margin>
+         </CheckBox>
+            <Label style="-fx-text-fill: white;" text="Rechercher Facture :" />
+            <TextField fx:id="searchField" promptText="Entrer critère de recherche..." />
+            <Button fx:id="searchButton" style="-fx-background-color: #3498DB; -fx-text-fill: white;" text="Rechercher" />
+        </HBox>
+    </top>
+    
+    <!-- Panneau latéral des produits du client -->
+    <right>
+        <VBox spacing="10" style="-fx-background-color: #ECF0F1;">
+            <padding>
+                <Insets bottom="10" left="10" right="10" top="10" />
+            </padding>
+            <Label style="-fx-font-size: 14px; -fx-font-weight: bold;" text="Fournisseur : " />
+            <TableView fx:id="produitTable">
+                <columns>
+                    <TableColumn fx:id="colProduitNom" text="ID" />
+                    <TableColumn fx:id="colProduitPrix" prefWidth="90.5" text="Date" />
+                    <TableColumn fx:id="colProduitQuantite" prefWidth="56.0" text="montant" />
+               <TableColumn prefWidth="59.0" text="TVA" />
+               <TableColumn prefWidth="72.5" text="estPaye" />
+                </columns>
+            </TableView>
+            <Label style="-fx-font-weight: bold;" text="Montant Total :" />
+            <Label fx:id="montantTotalLabel" style="-fx-font-size: 16px; -fx-text-fill: #E74C3C;" text="0.00 €" />
+        </VBox>
+    </right>
+   <center>
+        <TableView fx:id="factureTable" prefHeight="491.0" prefWidth="371.0" style="-fx-background-color: greys;" BorderPane.alignment="CENTER">
+            <columns>
+                <TableColumn fx:id="colId" text="ID" />
+                <TableColumn fx:id="colFournisseur" text="Fournisseur" />
+                <TableColumn fx:id="colDate" prefWidth="138.5" text="Date" />
+                <TableColumn fx:id="colTVA" minWidth="5.0" prefWidth="81.5" text="estPaye" />
+            </columns>
+        </TableView>
+   </center>
+   <bottom>
+      <Label prefHeight="30.0" prefWidth="138.0" style="-fx-font-weight: bold;" text="Total : " BorderPane.alignment="BOTTOM_LEFT">
+         <font>
+            <Font size="18.0" />
+         </font>
+         <opaqueInsets>
+            <Insets />
+         </opaqueInsets>
+      </Label>
+   </bottom>
+</BorderPane>
