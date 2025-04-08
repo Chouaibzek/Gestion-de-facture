@@ -1,4 +1,4 @@
-package be.esi.prj.gestionfactureprojetprj20256099260287;
+package modele;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;

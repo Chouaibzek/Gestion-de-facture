@@ -61,7 +61,7 @@
                         <id>default-cli</id>
                         <configuration>
                             <mainClass>
-                                be.esi.prj.gestionfactureprojetprj20256099260287/be.esi.prj.gestionfactureprojetprj20256099260287.HelloApplication
+                                be.esi.prj.gestionfactureprojetprj20256099260287/modele.HelloApplication
                             </mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
