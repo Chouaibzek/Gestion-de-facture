@@ -4,9 +4,22 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
+<<<<<<< HEAD
     <list default="true" id="6ab9905b-74c7-47a7-872d-94000c9e0fe3" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+=======
+    <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/FactureScanner.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/view/viewController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/HelloApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/HelloApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/fichier.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/hello-view.fxml" beforeDir="false" />
+>>>>>>> main
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,22 +36,46 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
+<<<<<<< HEAD
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 4
 }</component>
   <component name="ProjectId" id="2vRlbQKo2i1K9hxWqWfoEJNQt8B" />
+=======
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5
+}</component>
+  <component name="ProjectId" id="2vRkaOxDbn5yzqYjJPso1yGxMyD" />
+>>>>>>> main
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+<<<<<<< HEAD
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "git-widget-placeholder": "60287-Ilias",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/Salml/Documents/4PRJ-PROJET/4prj1d-d122-60287-60992/gestion-facture-60992-60287-projet-prj2025",
+=======
+    "Maven.gestion-facture-60992-60287-projet-prj2025 [org.openjfx:javafx-maven-plugin:0.0.8:run].executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/choua/4prj1d-d122-60287-60992/gestion-facture-60992-60287-projet-prj2025",
+>>>>>>> main
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -58,6 +95,7 @@
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
+<<<<<<< HEAD
       <changelist id="6ab9905b-74c7-47a7-872d-94000c9e0fe3" name="Changes" comment="" />
       <created>1744115838027</created>
       <option name="number" value="Default" />
@@ -65,6 +103,15 @@
       <updated>1744115838027</updated>
       <workItem from="1744115839270" duration="23422000" />
       <workItem from="1744207339624" duration="25906000" />
+=======
+      <changelist id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="" />
+      <created>1744115339097</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1744115339097</updated>
+      <workItem from="1744115340248" duration="395000" />
+      <workItem from="1744373611379" duration="3135000" />
+>>>>>>> main
     </task>
     <servers />
   </component>

@@ -1,0 +1,28 @@
+package esi.gestion;
+
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+
+public class FactureScannerApp extends Application {
+    @Override
+    public void start(Stage primaryStage) throws IOException {
+        // Chargement du fichier FXML existant
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/view.fxml"));
+        Parent root = loader.load();
+
+        // Configuration de la scène
+        Scene scene = new Scene(root);
+        primaryStage.setTitle("Scanner de Factures");
+        primaryStage.setScene(scene);
+        primaryStage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
