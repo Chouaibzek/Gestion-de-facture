@@ -8,6 +8,7 @@ target/
 .idea/jarRepositories.xml
 .idea/compiler.xml
 .idea/libraries/
+gestion-facture-60992-60287-projet-prj2025/.idea/
 *.iws
 *.iml
 *.ipr
