@@ -5,15 +5,14 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/FactureScanner.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/view/viewController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/HelloApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/HelloApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/view/viewController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/view/viewController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/fichier.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/hello-view.fxml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -50,7 +49,7 @@
     "Maven.gestion-facture-60992-60287-projet-prj2025 [org.openjfx:javafx-maven-plugin:0.0.8:run].executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "Chouaib-60992",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/choua/4prj1d-d122-60287-60992/gestion-facture-60992-60287-projet-prj2025",
@@ -80,6 +79,7 @@
       <updated>1744115339097</updated>
       <workItem from="1744115340248" duration="395000" />
       <workItem from="1744373611379" duration="3135000" />
+      <workItem from="1744717856891" duration="364000" />
     </task>
     <servers />
   </component>

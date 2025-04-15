@@ -11,8 +11,8 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1">
-    
+<BorderPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="esi.gestion.view.viewController">
+
     <!-- Barre de recherche -->
     <top>
         <HBox alignment="CENTER" prefHeight="45.0" prefWidth="761.0" spacing="10" style="-fx-background-color: #2C3E50; -fx-padding: 10;">
@@ -26,7 +26,7 @@
             <Button fx:id="searchButton" style="-fx-background-color: #3498DB; -fx-text-fill: white;" text="Rechercher" />
         </HBox>
     </top>
-    
+
     <!-- Panneau latéral des produits du client -->
     <right>
         <VBox spacing="10" style="-fx-background-color: #ECF0F1;">
@@ -48,7 +48,7 @@
         </VBox>
     </right>
    <center>
-        <TableView fx:id="factureTable" prefHeight="512.0" prefWidth="330.0" style="-fx-background-color: greys;" BorderPane.alignment="CENTER">
+        <TableView fx:id="factureTable" prefHeight="512.0" prefWidth="330.0" style="-fx-background-color: #f5f5f5;" BorderPane.alignment="CENTER">
             <columns>
                 <TableColumn fx:id="colFournisseur" text="Fournisseur" />
                 <TableColumn fx:id="colId" prefWidth="65.0" text="Du" />
@@ -63,12 +63,7 @@
    <bottom>
       <HBox prefHeight="100.0" prefWidth="200.0" BorderPane.alignment="CENTER">
          <children>
-            <Label alignment="CENTER" prefHeight="95.0" prefWidth="364.0" style="-fx-background-color: #d3d3d3; -fx-border-color: black; -fx-padding: 50;" text="Deposer votre fichier ici..." />
-            <Button alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" prefHeight="29.0" prefWidth="85.0" text="Enter">
-               <HBox.margin>
-                  <Insets left="30.0" top="40.0" />
-               </HBox.margin>
-            </Button>
+             <Label fx:id="dropLabel" alignment="CENTER" prefHeight="95.0" prefWidth="364.0" style="-fx-background-color: #d3d3d3; -fx-border-color: black; -fx-padding: 50;" text="Deposer votre fichier ici..." />
          </children>
       </HBox>
    </bottom>

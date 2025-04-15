@@ -1,7 +1,7 @@
 package esi.gestion.view;
 
 import esi.gestion.model.Facture;
-import esi.gestion.model.FactureScanner;
+import esi.gestion.model.dto.FactureDto;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
@@ -19,10 +19,10 @@ public class viewController {
     @FXML
     private TextArea resultTextArea;
 
-    private FactureScanner scanner;
+    private Facture facture;
 
     public void initialize() {
-        scanner = new FactureScanner();
+        facture = new Facture();
         setupDragAndDrop();
     }
 
@@ -77,17 +77,47 @@ public class viewController {
 
     private void processFile(File file) {
         try {
-            resultTextArea.setText("Analyse en cours de " + file.getName() + "...");
+            // Afficher uniquement un message simple indiquant que le traitement est en cours
+            resultTextArea.setText("Traitement du fichier " + file.getName() + "...");
 
             // Utiliser le scanner OCR pour analyser le fichier
-            Facture facture = scanner.scanFacture(file.getAbsolutePath());
+            Facture factureAnalysee = facture.importerFacture(file.getAbsolutePath());
 
-            // Afficher les résultats dans la zone de texte
-            resultTextArea.setText(facture.toString());
+            // Sauvegarder directement dans la base de données sans afficher les détails
+            FactureDto factureDto = factureAnalysee.convertirEnDto();
+            facture.sauvegarder(factureDto);
+
+            System.out.println(factureDto.getMontant());
+
+            // Afficher simplement un message de confirmation
+            resultTextArea.setText("Facture sauvegardée avec succès !");
+
+            // Optionnellement, effacer le message après quelques secondes
+            new Thread(() -> {
+                try {
+                    Thread.sleep(3000);
+                    // Exécuter sur le thread JavaFX
+                    javafx.application.Platform.runLater(() -> {
+                        resultTextArea.clear();
+                    });
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
 
         } catch (Exception e) {
-            resultTextArea.setText("Erreur lors de l'analyse du fichier : " + e.getMessage());
-            e.printStackTrace();
+            resultTextArea.setText("Erreur : " + e.getMessage());
+            // Effacer également le message d'erreur après quelques secondes
+            new Thread(() -> {
+                try {
+                    Thread.sleep(5000);
+                    javafx.application.Platform.runLater(() -> {
+                        resultTextArea.clear();
+                    });
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
         }
     }
 }

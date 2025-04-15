@@ -12,7 +12,7 @@ public class FactureScannerApp extends Application {
     @Override
     public void start(Stage primaryStage) throws IOException {
         // Chargement du fichier FXML existant
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/view.fxml"));
+        FXMLLoader loader = new FXMLLoader(FactureScannerApp.class.getResource("view.fxml"));
         Parent root = loader.load();
 
         // Configuration de la scène
