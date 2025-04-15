@@ -38,6 +38,20 @@ public class DatabaseRepository {
         }
     }
 
+    public void sauvegarder(FournisseurDto fournisseur) {
+        String sql = "INSERT INTO fournisseurs (fournisseur, date, estPayer) VALUES (?, ?, ?)";
+
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, fournisseur.getFournisseur());
+            pstmt.setString(2, dateFormat.format(fournisseur.getDate()));
+            pstmt.setInt(3, fournisseur.isEstPayer() ? 1 : 0);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+
     public List<FournisseurDto> rechercher(String critere) {
         List<FournisseurDto> fournisseurs = new ArrayList<>();
         String sql = "SELECT * FROM fournisseurs WHERE fournisseur LIKE '%" + critere + "%'";

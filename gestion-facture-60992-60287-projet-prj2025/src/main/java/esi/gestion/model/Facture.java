@@ -1,6 +1,7 @@
 package esi.gestion.model;
 
 import esi.gestion.model.dto.FactureDto;
+import esi.gestion.model.dto.FournisseurDto;
 import esi.gestion.model.repository.DatabaseRepository;
 import net.sourceforge.tess4j.TesseractException;
 
