@@ -23,12 +23,16 @@ public class ViewController {
 
     private FactureController factureController;
 
-    private Facture facture;
 
     public void initialize() {
-        facture = new Facture();
         setupDragAndDrop();
     }
+
+    public void setController(FactureController controller) {
+        this.factureController = controller;
+
+    }
+
 
     private void setupDragAndDrop() {
         // Configurer les événements de drag and drop sur le label
@@ -91,7 +95,7 @@ public class ViewController {
             FactureDto factureDto = factureAnalysee.convertirEnFactureDto();
             FournisseurDto fournisseurDto = factureAnalysee.convertirEnFournisseurDto();
 
-            facture.sauvegarder(factureDto, fournisseurDto);
+            factureController.sauvegarder(factureDto, fournisseurDto);
 
             System.out.println(factureDto.getMontant());
 

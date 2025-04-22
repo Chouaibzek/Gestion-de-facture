@@ -5,17 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/external-data/database.db" beforeDir="false" afterPath="$PROJECT_DIR$/external-data/database.db" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/HelloApplication.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/HelloController.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/dto/FournisseurDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/dto/FournisseurDto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/repository/DatabaseRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/repository/DatabaseRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/view/viewController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -52,6 +46,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "Application.FactureScannerApp.executor": "Run",
     "Maven.gestion-facture-60992-60287-projet-prj2025 [org.openjfx:javafx-maven-plugin:0.0.8:run].executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",

@@ -18,12 +18,14 @@ public class FactureController {
     public FactureController(Facture factureModel, ViewController view) {
         this.factureModel = factureModel;
         this.view = view;
-
     }
 
     public Facture importerFacture(String path) throws TesseractException, IOException {
         return factureModel.importerFacture(path);
     }
 
+    public void sauvegarder(FactureDto factureDto, FournisseurDto fournisseurDto){
+        factureModel.sauvegarder(factureDto, fournisseurDto);
+    }
 
 }
