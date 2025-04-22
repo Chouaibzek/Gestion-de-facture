@@ -1,7 +1,9 @@
 package esi.gestion.view;
 
+import esi.gestion.controller.FactureController;
 import esi.gestion.model.Facture;
 import esi.gestion.model.dto.FactureDto;
+import esi.gestion.model.dto.FournisseurDto;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
@@ -12,12 +14,14 @@ import javafx.scene.input.TransferMode;
 import java.io.File;
 import java.util.List;
 
-public class viewController {
+public class ViewController {
     @FXML
     private Label dropLabel;
 
     @FXML
     private TextArea resultTextArea;
+
+    private FactureController factureController;
 
     private Facture facture;
 
@@ -81,11 +85,13 @@ public class viewController {
             resultTextArea.setText("Traitement du fichier " + file.getName() + "...");
 
             // Utiliser le scanner OCR pour analyser le fichier
-            Facture factureAnalysee = facture.importerFacture(file.getAbsolutePath());
+            Facture factureAnalysee = factureController.importerFacture(file.getAbsolutePath());
 
             // Sauvegarder directement dans la base de données sans afficher les détails
-            FactureDto factureDto = factureAnalysee.convertirEnDto();
-            facture.sauvegarder(factureDto);
+            FactureDto factureDto = factureAnalysee.convertirEnFactureDto();
+            FournisseurDto fournisseurDto = factureAnalysee.convertirEnFournisseurDto();
+
+            facture.sauvegarder(factureDto, fournisseurDto);
 
             System.out.println(factureDto.getMontant());
 

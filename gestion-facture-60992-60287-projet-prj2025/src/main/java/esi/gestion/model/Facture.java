@@ -1,6 +1,7 @@
 package esi.gestion.model;
 
 import esi.gestion.model.dto.FactureDto;
+import esi.gestion.model.dto.FournisseurDto;
 import esi.gestion.model.repository.DatabaseRepository;
 import net.sourceforge.tess4j.TesseractException;
 
@@ -11,6 +12,7 @@ import java.util.Date;
 
 public class Facture {
 
+    private int id;
     private String fournisseur;
     private double montant;
     private String date;
@@ -28,8 +30,9 @@ public class Facture {
         this.estPayer = false; // Par défaut, la facture n'est pas payée
     }
 
-    public void sauvegarder(FactureDto factureDto) {
+    public void sauvegarder(FactureDto factureDto, FournisseurDto fournisseurDto) {
         repository.sauvegarder(factureDto);
+        repository.sauvegarder(fournisseurDto);
     }
 
 
@@ -38,12 +41,37 @@ public class Facture {
     }
 
     // Méthode pour convertir cette Facture en FactureDto
-    public FactureDto convertirEnDto() {
+    public FactureDto convertirEnFactureDto() {
         FactureDto dto = new FactureDto();
 
+        dto.setId(this.id);
         dto.setMontant(this.montant);
         // Convertir la TVA de double à int
         dto.setTva((int) this.tva);
+        dto.setEstPayer(this.estPayer);
+
+        // Convertir la date String en Date
+        if (this.date != null && !this.date.isEmpty()) {
+            try {
+                // Format de date selon ce qui est extrait par l'OCR (par exemple, DD/MM/YYYY)
+                SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
+                Date dateObj = format.parse(this.date);
+                dto.setDate(dateObj);
+            } catch (ParseException e) {
+                // En cas d'erreur, utiliser la date actuelle
+                dto.setDate(new Date());
+            }
+        } else {
+            dto.setDate(new Date());
+        }
+
+        return dto;
+    }
+    // Méthode pour convertir cette Facture en FactureDto
+    public FournisseurDto convertirEnFournisseurDto() {
+        FournisseurDto dto = new FournisseurDto();
+
+        dto.setFournisseur(this.fournisseur);
         dto.setEstPayer(this.estPayer);
 
         // Convertir la date String en Date
