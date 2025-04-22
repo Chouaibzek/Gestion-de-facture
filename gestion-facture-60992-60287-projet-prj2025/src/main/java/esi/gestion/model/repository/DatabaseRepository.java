@@ -61,7 +61,6 @@ public class DatabaseRepository {
 
             while (rs.next()) {
                 FournisseurDto fournisseur = new FournisseurDto();
-                fournisseur.setId(rs.getInt("id"));
                 fournisseur.setFournisseur(rs.getString("fournisseur"));
                 fournisseur.setDate(rs.getDate("date"));
                 fournisseur.setEstPayer(rs.getBoolean("estPayer"));
@@ -83,7 +82,6 @@ public class DatabaseRepository {
 
             while (rs.next()) {
                 FournisseurDto fournisseur = new FournisseurDto();
-                fournisseur.setId(rs.getInt("id"));
                 fournisseur.setFournisseur(rs.getString("fournisseur"));
                 fournisseur.setDate(rs.getDate("date"));
                 fournisseur.setEstPayer(rs.getBoolean("estPayer"));
@@ -103,7 +101,6 @@ public class DatabaseRepository {
 
             if (rs.next()) {
                 FournisseurDto fournisseur = new FournisseurDto();
-                fournisseur.setId(rs.getInt("id"));
                 fournisseur.setFournisseur(rs.getString("fournisseur"));
                 fournisseur.setDate(rs.getDate("date"));
                 fournisseur.setEstPayer(rs.getBoolean("estPayer"));
@@ -145,7 +142,6 @@ public class DatabaseRepository {
 
             while (rs.next()) {
                 FournisseurDto fournisseur = new FournisseurDto();
-                fournisseur.setId(rs.getInt("id"));
                 fournisseur.setFournisseur(rs.getString("fournisseur"));
                 fournisseur.setDate(rs.getDate("date"));
                 fournisseur.setEstPayer(rs.getBoolean("estPayer"));
