@@ -35,6 +35,7 @@ public class Facture {
         repository.sauvegarder(fournisseurDto);
     }
 
+
     public Facture importerFacture(String path) throws TesseractException, IOException {
         return scanner.scanFacture(path);
     }
