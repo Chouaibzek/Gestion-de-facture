@@ -10,6 +10,11 @@ public class FactureDto {
     private int tva;
     private boolean estPayer;
 
+    public int getId() {
+        return id;
+    }
+
+
     public boolean isEstPayer() {
         return estPayer;
     }
