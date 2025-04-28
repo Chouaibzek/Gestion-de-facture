@@ -26,6 +26,7 @@ public class FactureScannerApp extends Application {
         FactureController factureController = new FactureController(factureModel, viewController);
 
         viewController.setController(factureController);
+        viewController.init();
 
         // Configuration de la scène
         Scene scene = new Scene(root);

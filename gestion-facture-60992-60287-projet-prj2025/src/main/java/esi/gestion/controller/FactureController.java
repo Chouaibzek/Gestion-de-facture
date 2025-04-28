@@ -14,8 +14,8 @@ public class FactureController {
     private Facture factureModel;
     private ViewController view;
 
-    public FactureController(ViewController view) {
-        this.factureModel = new Facture();
+    public FactureController(Facture factureModel, ViewController view) {
+        this.factureModel = factureModel;
         this.view = view;
     }
 

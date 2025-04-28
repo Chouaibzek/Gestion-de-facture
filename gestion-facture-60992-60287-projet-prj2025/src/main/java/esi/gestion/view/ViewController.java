@@ -69,16 +69,13 @@ public class ViewController {
     private FactureController factureController;
 
     public void initialize() {
-        factureController = new FactureController(this);
-
         setupDragAndDrop();
         setupTableColumns();
+    }
 
-        // Charger les données initiales
+    public void init() {
         chargerFactures();
         chargerFournisseurs();
-
-        // Configurer les événements
         setupEventHandlers();
     }
 
@@ -303,5 +300,9 @@ public class ViewController {
         boolean montrerImpayees = checkImpayees != null && checkImpayees.isSelected();
         double montantTotal = factureController.calculerMontantTotal(!montrerImpayees);
         montantTotalLabel.setText(String.format("%.2f €", montantTotal));
+    }
+
+    public void setController(FactureController factureController) {
+        this.factureController = factureController;
     }
 }
