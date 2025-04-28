@@ -4,13 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/facture_epure2.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/facture_epure2.fxml" afterDir="false" />
-    </list>
+    <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
