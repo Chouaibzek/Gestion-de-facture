@@ -6,10 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/facture_epure2.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/facture_epure2.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/external-data/database.db" beforeDir="false" afterPath="$PROJECT_DIR$/external-data/database.db" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -50,7 +47,7 @@
     &quot;Maven.gestion-facture-60992-60287-projet-prj2025 [org.openjfx:javafx-maven-plugin:0.0.8:run].executor&quot;: &quot;Run&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;Chouaib-60992&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/choua/4prj1d-d122-60287-60992/gestion-facture-60992-60287-projet-prj2025&quot;,
@@ -84,6 +81,7 @@
       <workItem from="1746091315262" duration="83000" />
       <workItem from="1746539919949" duration="102000" />
       <workItem from="1746540033105" duration="301000" />
+      <workItem from="1746541043157" duration="6000" />
     </task>
     <servers />
   </component>
