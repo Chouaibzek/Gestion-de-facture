@@ -11,5 +11,12 @@ module esi.gestion {
 
     // Pour le package view
     exports esi.gestion.view to javafx.fxml;
-    opens esi.gestion.view to javafx.fxml; // Ajoutez cette ligne
+    opens esi.gestion.view to javafx.fxml;
+
+    // Ouvrir les packages DTO pour PropertyValueFactory
+    opens esi.gestion.model.dto to javafx.base;
+
+    // Si vous utilisez des contrôleurs dans d'autres packages
+    exports esi.gestion.controller to javafx.fxml;
+    opens esi.gestion.controller to javafx.fxml;
 }

@@ -17,7 +17,7 @@
     <!-- Barre de recherche -->
     <top>
         <HBox alignment="CENTER" prefHeight="45.0" prefWidth="761.0" spacing="10" style="-fx-background-color: #2C3E50; -fx-padding: 10;">
-            <CheckBox mnemonicParsing="false" prefHeight="17.0" prefWidth="187.0" text="Afficher les factures impayées" textFill="WHITE">
+            <CheckBox fx:id="checkImpayees" mnemonicParsing="false" prefHeight="17.0" prefWidth="187.0" text="Afficher les factures impayées" textFill="WHITE">
                 <HBox.margin>
                     <Insets right="50.0" />
                 </HBox.margin>
@@ -40,8 +40,8 @@
                     <TableColumn fx:id="colProduitNom" text="ID" />
                     <TableColumn fx:id="colProduitPrix" prefWidth="90.5" text="Date" />
                     <TableColumn fx:id="colProduitQuantite" prefWidth="56.0" text="montant" />
-                    <TableColumn prefWidth="59.0" text="TVA" />
-                    <TableColumn prefWidth="72.5" text="estPaye" />
+                    <TableColumn fx:id="colTva" prefWidth="59.0" text="TVA" />
+                    <TableColumn fx:id="colEstPaye" prefWidth="72.5" text="estPaye" />
                 </columns>
             </TableView>
             <Label style="-fx-font-weight: bold;" text="Montant Total :" />
@@ -55,7 +55,7 @@
                 <TableColumn fx:id="colFournisseur" text="Fournisseur" />
                 <TableColumn fx:id="colId" prefWidth="65.0" text="Du" />
                 <TableColumn fx:id="colTVA" minWidth="5.0" prefWidth="72.0" text="estPaye" />
-                <TableColumn prefWidth="163.0" text="Adresse" />
+                <TableColumn fx:id="colAdresse" prefWidth="163.0" text="Adresse" />
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

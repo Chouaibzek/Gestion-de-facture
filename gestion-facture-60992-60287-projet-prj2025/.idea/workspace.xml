@@ -5,8 +5,23 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/observer/Observable.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/observer/Observer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/encodings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/vcs.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/external-data/database.db" beforeDir="false" afterPath="$PROJECT_DIR$/external-data/database.db" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/dto/FactureDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/dto/FactureDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/repository/DatabaseRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/repository/DatabaseRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/facture_epure2.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/facture_epure2.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -17,12 +32,22 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Class" />
+        <option value="Interface" />
       </list>
     </option>
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$/.." value="main" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
   <component name="MavenImportPreferences">
     <option name="generalSettings">
       <MavenGeneralSettings>
@@ -59,6 +84,26 @@
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
+  <component name="RunManager">
+    <configuration name="FactureScannerApp" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="esi.gestion.FactureScannerApp" />
+      <module name="gestion-facture-60992-60287-projet-prj2025" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="esi.gestion.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Application.FactureScannerApp" />
+      </list>
+    </recent_temporary>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -77,11 +122,10 @@
       <updated>1744115339097</updated>
       <workItem from="1744115340248" duration="395000" />
       <workItem from="1744373611379" duration="3135000" />
-      <workItem from="1745582466805" duration="1866000" />
-      <workItem from="1746091315262" duration="83000" />
-      <workItem from="1746539919949" duration="102000" />
-      <workItem from="1746540033105" duration="301000" />
-      <workItem from="1746541043157" duration="6000" />
+      <workItem from="1745433949295" duration="17510000" />
+      <workItem from="1745582089536" duration="4720000" />
+      <workItem from="1746542018656" duration="5058000" />
+      <workItem from="1746549766893" duration="1177000" />
     </task>
     <servers />
   </component>
