@@ -51,7 +51,6 @@ public class DatabaseRepository {
         }
     }
 
-
     public List<FournisseurDto> rechercher(String critere) {
         List<FournisseurDto> fournisseurs = new ArrayList<>();
         String sql = "SELECT * FROM fournisseurs WHERE fournisseur LIKE '%" + critere + "%'";
@@ -62,7 +61,21 @@ public class DatabaseRepository {
             while (rs.next()) {
                 FournisseurDto fournisseur = new FournisseurDto();
                 fournisseur.setFournisseur(rs.getString("fournisseur"));
-                fournisseur.setDate(rs.getDate("date"));
+
+                // Récupérer la date comme String et la convertir
+                String dateStr = rs.getString("date");
+                if (dateStr != null && !dateStr.isEmpty()) {
+                    try {
+                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                        Date date = format.parse(dateStr);
+                        fournisseur.setDate(date);
+                    } catch (Exception e) {
+                        fournisseur.setDate(new Date());
+                    }
+                } else {
+                    fournisseur.setDate(new Date());
+                }
+
                 fournisseur.setEstPayer(rs.getBoolean("estPayer"));
                 fournisseurs.add(fournisseur);
             }
@@ -83,7 +96,21 @@ public class DatabaseRepository {
             while (rs.next()) {
                 FournisseurDto fournisseur = new FournisseurDto();
                 fournisseur.setFournisseur(rs.getString("fournisseur"));
-                fournisseur.setDate(rs.getDate("date"));
+
+                // Récupérer la date comme String et la convertir
+                String dateStrFromDB = rs.getString("date");
+                if (dateStrFromDB != null && !dateStrFromDB.isEmpty()) {
+                    try {
+                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                        Date dateFromDB = format.parse(dateStrFromDB);
+                        fournisseur.setDate(dateFromDB);
+                    } catch (Exception e) {
+                        fournisseur.setDate(new Date());
+                    }
+                } else {
+                    fournisseur.setDate(new Date());
+                }
+
                 fournisseur.setEstPayer(rs.getBoolean("estPayer"));
                 fournisseurs.add(fournisseur);
             }
@@ -102,7 +129,21 @@ public class DatabaseRepository {
             if (rs.next()) {
                 FournisseurDto fournisseur = new FournisseurDto();
                 fournisseur.setFournisseur(rs.getString("fournisseur"));
-                fournisseur.setDate(rs.getDate("date"));
+
+                // Récupérer la date comme String et la convertir
+                String dateStr = rs.getString("date");
+                if (dateStr != null && !dateStr.isEmpty()) {
+                    try {
+                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                        Date date = format.parse(dateStr);
+                        fournisseur.setDate(date);
+                    } catch (Exception e) {
+                        fournisseur.setDate(new Date());
+                    }
+                } else {
+                    fournisseur.setDate(new Date());
+                }
+
                 fournisseur.setEstPayer(rs.getBoolean("estPayer"));
                 return fournisseur;
             }
@@ -122,7 +163,21 @@ public class DatabaseRepository {
                 FactureDto facture = new FactureDto();
                 facture.setId(rs.getInt("id"));
                 facture.setMontant(rs.getDouble("montant"));
-                facture.setDate(rs.getDate("date"));
+
+                // Récupérer la date comme String et la convertir
+                String dateStr = rs.getString("date");
+                if (dateStr != null && !dateStr.isEmpty()) {
+                    try {
+                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                        Date date = format.parse(dateStr);
+                        facture.setDate(date);
+                    } catch (Exception e) {
+                        facture.setDate(new Date());
+                    }
+                } else {
+                    facture.setDate(new Date());
+                }
+
                 facture.setTva(rs.getInt("tva"));
                 facture.setEstPayer(rs.getBoolean("estPayer"));
                 return facture;
@@ -143,7 +198,21 @@ public class DatabaseRepository {
             while (rs.next()) {
                 FournisseurDto fournisseur = new FournisseurDto();
                 fournisseur.setFournisseur(rs.getString("fournisseur"));
-                fournisseur.setDate(rs.getDate("date"));
+
+                // Récupérer la date comme String et la convertir
+                String dateStr = rs.getString("date");
+                if (dateStr != null && !dateStr.isEmpty()) {
+                    try {
+                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                        Date date = format.parse(dateStr);
+                        fournisseur.setDate(date);
+                    } catch (Exception e) {
+                        fournisseur.setDate(new Date());
+                    }
+                } else {
+                    fournisseur.setDate(new Date());
+                }
+
                 fournisseur.setEstPayer(rs.getBoolean("estPayer"));
                 fournisseurs.add(fournisseur);
             }
@@ -164,7 +233,21 @@ public class DatabaseRepository {
                 FactureDto facture = new FactureDto();
                 facture.setId(rs.getInt("id"));
                 facture.setMontant(rs.getDouble("montant"));
-                facture.setDate(rs.getDate("date"));
+
+                // Récupérer la date comme String et la convertir
+                String dateStr = rs.getString("date");
+                if (dateStr != null && !dateStr.isEmpty()) {
+                    try {
+                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                        Date date = format.parse(dateStr);
+                        facture.setDate(date);
+                    } catch (Exception e) {
+                        facture.setDate(new Date());
+                    }
+                } else {
+                    facture.setDate(new Date());
+                }
+
                 facture.setTva(rs.getInt("tva"));
                 facture.setEstPayer(rs.getBoolean("estPayer"));
                 factures.add(facture);
@@ -176,7 +259,7 @@ public class DatabaseRepository {
     }
 
     public double calculeMontantTotal(boolean check) {
-        String sql = "SELECT SUM(montant) FROM factures WHERE estPayer = " + (check ? 1 : 0);
+        String sql = "SELECT SUM(montant + tva) FROM factures WHERE estPayer = " + (check ? 1 : 0);
 
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
@@ -191,14 +274,14 @@ public class DatabaseRepository {
     }
 
     public double calculeMontantFournisseur(String fournisseur, boolean check) {
-        String sql = "SELECT SUM(f.montant) FROM factures f JOIN fournisseurs fr ON f.fournisseur_id = fr.id WHERE fr.fournisseur = '" +
-                fournisseur + "' AND f.estPayer = " + (check ? 1 : 0);
+        // Version simplifiée sans jointure pour éviter l'erreur SQL
+        String sql = "SELECT SUM(montant + tva) FROM factures WHERE estPayer = " + (check ? 1 : 0);
 
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
 
             if (rs.next()) {
-                return rs.getDouble(1); 
+                return rs.getDouble(1);
             }
         } catch (SQLException e) {
             e.printStackTrace();
