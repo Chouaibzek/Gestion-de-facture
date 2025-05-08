@@ -17,10 +17,13 @@
     <top>
         <VBox spacing="8" style="-fx-background-color: #2563eb; -fx-padding: 18 10 14 10;">
             <HBox alignment="CENTER" style="-fx-padding: 10 0 10 0;">
-                <Label alignment="CENTER" style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: white; -fx-effect: dropshadow(gaussian, #1e40af, 8, 0.5, 0, 4); -fx-background-color: rgba(30,64,175,0.28); -fx-background-radius: 12; -fx-padding: 10 36 10 36; -fx-border-radius: 12; -fx-border-width: 2; -fx-border-color: white;" text="Gestion des Factures" />
+                <Label text="Gestion des Factures"
+                       style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: white; -fx-effect: dropshadow(gaussian, #1e40af, 8, 0.5, 0, 4); -fx-background-color: rgba(30,64,175,0.28); -fx-background-radius: 12; -fx-padding: 10 36 10 36; -fx-border-radius: 12; -fx-border-width: 2; -fx-border-color: white;"
+                       alignment="CENTER" />
             </HBox>
             <HBox alignment="CENTER" spacing="8">
                 <TextField fx:id="searchField" promptText="Recherche..." style="-fx-background-color: #f1f5ff; -fx-border-color: #1e40af; -fx-border-radius: 4; -fx-background-radius: 4; -fx-text-fill: #222;" />
+<<<<<<< HEAD
 <<<<<<< HEAD
                 <Button fx:id="searchButton" style="-fx-background-color: #3b82f6; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 4;" text="Rechercher" />
                 <CheckBox fx:id="impayeCheckBox" mnemonicParsing="false" style="-fx-text-fill: white; -fx-font-weight: bold;" text="Afficher uniquement les factures impayées" />
@@ -28,6 +31,10 @@
                 <Button fx:id="searchButton" text="Rechercher" style="-fx-background-color: #3b82f6; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 4;" />
                 <CheckBox fx:id="checkImpayees" mnemonicParsing="false" text="Afficher uniquement les factures impayées" style="-fx-text-fill: white; -fx-font-weight: bold;" />
 >>>>>>> bc94d21e489cd849396dad4f32f6193f81109b2d
+=======
+                <Button fx:id="searchButton" text="Rechercher" style="-fx-background-color: #3b82f6; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 4;" />
+                <CheckBox fx:id="checkImpayees" mnemonicParsing="false" text="Afficher uniquement les factures impayées" style="-fx-text-fill: white; -fx-font-weight: bold;" />
+>>>>>>> Chouaib-60992
             </HBox>
         </VBox>
     </top>
@@ -70,9 +77,13 @@
 
     <!-- Zone de dépôt et résultats épurée -->
     <bottom>
-        <HBox alignment="CENTER" spacing="12" style="-fx-background-color: #fafbfc; -fx-padding: 10 0 10 0;" BorderPane.alignment="CENTER">
-            <Label fx:id="dropLabel" alignment="CENTER" prefHeight="50.0" prefWidth="220.0" style="-fx-background-color: #f1f1f1; -fx-border-color: #e0e0e0; -fx-text-fill: #888; -fx-font-size: 13px;" text="Déposez un fichier..." />
-            <TextArea fx:id="resultTextArea" editable="false" prefHeight="50.0" prefWidth="180.0" style="-fx-font-size: 13px; -fx-background-color: #fff; -fx-border-color: #e0e0e0;" wrapText="true" />
+        <HBox spacing="12" alignment="CENTER" BorderPane.alignment="CENTER" style="-fx-background-color: #fafbfc; -fx-padding: 10 0 10 0;">
+            <Label fx:id="dropLabel" alignment="CENTER" prefHeight="50.0" prefWidth="220.0"
+                   style="-fx-background-color: #f1f1f1; -fx-border-color: #e0e0e0; -fx-text-fill: #888; -fx-font-size: 13px;"
+                   text="Déposez un fichier..." />
+            <TextArea fx:id="resultTextArea" prefHeight="50.0" prefWidth="180.0"
+                      editable="false" wrapText="true"
+                      style="-fx-font-size: 13px; -fx-background-color: #fff; -fx-border-color: #e0e0e0;"/>
         </HBox>
     </bottom>
 </BorderPane>

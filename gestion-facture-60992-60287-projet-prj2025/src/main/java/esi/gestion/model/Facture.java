@@ -2,6 +2,8 @@ package esi.gestion.model;
 
 import esi.gestion.model.dto.FactureDto;
 import esi.gestion.model.dto.FournisseurDto;
+import esi.gestion.model.observer.Observable;
+import esi.gestion.model.observer.Observer;
 import esi.gestion.model.repository.DatabaseRepository;
 import net.sourceforge.tess4j.TesseractException;
 
@@ -12,7 +14,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-public class Facture {
+public class Facture implements Observable {
 
     private int id;
     private String fournisseur;
@@ -26,10 +28,32 @@ public class Facture {
     private FactureScanner scanner;
     private DatabaseRepository repository;
 
+    private List<Observer> observers;
+
     public Facture() {
         this.scanner = new FactureScanner();
         this.repository = new DatabaseRepository();
         this.estPayer = false; // Par défaut, la facture n'est pas payée
+        this.observers = new ArrayList<>();
+    }
+
+    @Override
+    public void addObserver(Observer observer) {
+        if (!observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    @Override
+    public void removeObserver(Observer observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers(Object data) {
+        for (Observer observer : observers) {
+            observer.update(this, data);
+        }
     }
 
     public void sauvegarder(FactureDto factureDto, FournisseurDto fournisseurDto) {
@@ -55,6 +79,11 @@ public class Facture {
 
         sauvegarder(factureDto, fournisseurDto);
 
+<<<<<<< HEAD
+=======
+        notifyObservers(factureDto);
+
+>>>>>>> Chouaib-60992
         return factureDto;
     }
 

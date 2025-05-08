@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 package esi.gestion;
 
 import esi.gestion.controller.FactureController;
@@ -40,6 +41,8 @@ public class FactureScannerApp extends Application {
     }
 }
 =======
+=======
+>>>>>>> Chouaib-60992
 package esi.gestion;
 
 import esi.gestion.controller.FactureController;
@@ -81,4 +84,7 @@ public class FactureScannerApp extends Application {
         launch(args);
     }
 }
+<<<<<<< HEAD
 >>>>>>> bc94d21e489cd849396dad4f32f6193f81109b2d
+=======
+>>>>>>> Chouaib-60992

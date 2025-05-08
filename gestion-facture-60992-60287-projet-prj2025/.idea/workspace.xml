@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="AutoImportSettings">
@@ -75,6 +76,67 @@
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 5
+=======
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/observer/Observable.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/observer/Observer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/encodings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/external-data/database.db" beforeDir="false" afterPath="$PROJECT_DIR$/external-data/database.db" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/dto/FactureDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/dto/FactureDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/repository/DatabaseRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/repository/DatabaseRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/facture_epure2.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/facture_epure2.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+        <option value="Interface" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$/.." value="main" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5
+>>>>>>> Chouaib-60992
 }</component>
   <component name="ProjectId" id="2vRkaOxDbn5yzqYjJPso1yGxMyD" />
   <component name="ProjectLevelVcsManager">
@@ -84,6 +146,7 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
+<<<<<<< HEAD
 >>>>>>> bc94d21e489cd849396dad4f32f6193f81109b2d
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
@@ -162,6 +225,26 @@
   </component>
 =======
 }]]></component>
+=======
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.FactureScannerApp.executor&quot;: &quot;Run&quot;,
+    &quot;Maven.gestion-facture-60992-60287-projet-prj2025 [org.openjfx:javafx-maven-plugin:0.0.8:run].executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;Chouaib-60992&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/choua/4prj1d-d122-60287-60992/gestion-facture-60992-60287-projet-prj2025&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+>>>>>>> Chouaib-60992
   <component name="RunManager">
     <configuration name="FactureScannerApp" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="esi.gestion.FactureScannerApp" />
@@ -202,6 +285,11 @@
       <workItem from="1744373611379" duration="3135000" />
       <workItem from="1745433949295" duration="17510000" />
       <workItem from="1745582089536" duration="4720000" />
+<<<<<<< HEAD
+=======
+      <workItem from="1746542018656" duration="5058000" />
+      <workItem from="1746549766893" duration="1177000" />
+>>>>>>> Chouaib-60992
     </task>
     <servers />
   </component>
@@ -231,5 +319,8 @@
       </map>
     </option>
   </component>
+<<<<<<< HEAD
 >>>>>>> bc94d21e489cd849396dad4f32f6193f81109b2d
+=======
+>>>>>>> Chouaib-60992
 </project>

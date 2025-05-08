@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 package esi.gestion.view;
 
 import esi.gestion.controller.FactureController;
@@ -133,11 +134,20 @@ public class ViewController {
     }
 }
 =======
+=======
+>>>>>>> Chouaib-60992
 package esi.gestion.view;
 
 import esi.gestion.controller.FactureController;
 import esi.gestion.model.dto.FactureDto;
 import esi.gestion.model.dto.FournisseurDto;
+<<<<<<< HEAD
+=======
+
+import esi.gestion.model.observer.Observable;
+import esi.gestion.model.observer.Observer;
+import javafx.application.Platform;
+>>>>>>> Chouaib-60992
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -152,7 +162,11 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
+<<<<<<< HEAD
 public class ViewController {
+=======
+public class ViewController implements Observer {
+>>>>>>> Chouaib-60992
     @FXML
     private Label dropLabel;
 
@@ -214,6 +228,39 @@ public class ViewController {
         setupEventHandlers();
     }
 
+<<<<<<< HEAD
+=======
+    @Override
+    public void update(Observable observable, Object data) {
+        // Handle updates from Observable objects
+        Platform.runLater(() -> {
+            if (data instanceof String) {
+                String action = (String) data;
+                switch (action) {
+                    case "SAVE":
+                    case "IMPORT":
+                        // Refresh data when a new invoice is saved or imported
+                        chargerFactures();
+                        chargerFournisseurs();
+                        updateMontantTotal();
+                        break;
+                    case "PAYMENT_STATUS_CHANGE":
+                        // Refresh when payment status changes
+                        chargerFactures();
+                        chargerFournisseurs();
+                        updateMontantTotal();
+                        break;
+                    default:
+                        // Generic refresh for other actions
+                        chargerFactures();
+                        chargerFournisseurs();
+                        break;
+                }
+            }
+        });
+    }
+
+>>>>>>> Chouaib-60992
     private void setupTableColumns() {
         // Configuration des colonnes pour la table des fournisseurs
         colFournisseur.setCellValueFactory(new PropertyValueFactory<>("fournisseur"));
@@ -383,17 +430,25 @@ public class ViewController {
             // Afficher simplement un message de confirmation
             resultTextArea.setText("Facture sauvegardée avec succès !");
 
+<<<<<<< HEAD
             // Rafraîchir les tableaux après sauvegarde
             chargerFactures();
             chargerFournisseurs();
             updateMontantTotal();
+=======
+            // Les mises à jour des tables seront gérées par la méthode update() grâce au pattern Observer
+>>>>>>> Chouaib-60992
 
             // Optionnellement, effacer le message après quelques secondes
             new Thread(() -> {
                 try {
                     Thread.sleep(3000);
                     // Exécuter sur le thread JavaFX
+<<<<<<< HEAD
                     javafx.application.Platform.runLater(() -> {
+=======
+                    Platform.runLater(() -> {
+>>>>>>> Chouaib-60992
                         resultTextArea.clear();
                     });
                 } catch (InterruptedException e) {
@@ -407,7 +462,11 @@ public class ViewController {
             new Thread(() -> {
                 try {
                     Thread.sleep(5000);
+<<<<<<< HEAD
                     javafx.application.Platform.runLater(() -> {
+=======
+                    Platform.runLater(() -> {
+>>>>>>> Chouaib-60992
                         resultTextArea.clear();
                     });
                 } catch (InterruptedException ex) {
@@ -418,13 +477,21 @@ public class ViewController {
     }
 
     // Méthode pour charger les factures depuis la base de données
+<<<<<<< HEAD
     private void chargerFactures() {
+=======
+    public void chargerFactures() {
+>>>>>>> Chouaib-60992
         List<FactureDto> factures = factureController.getAllFactures();
         ObservableList<FactureDto> facturesObservable = FXCollections.observableArrayList(factures);
         produitTable.setItems(facturesObservable);
     }
 
+<<<<<<< HEAD
     private void chargerFournisseurs() {
+=======
+    public void chargerFournisseurs() {
+>>>>>>> Chouaib-60992
         List<FournisseurDto> fournisseurs = factureController.getAllFournisseurs();
         ObservableList<FournisseurDto> fournisseursObservable = FXCollections.observableArrayList(fournisseurs);
         factureTable.setItems(fournisseursObservable);
@@ -440,5 +507,9 @@ public class ViewController {
     public void setController(FactureController factureController) {
         this.factureController = factureController;
     }
+<<<<<<< HEAD
 }
 >>>>>>> bc94d21e489cd849396dad4f32f6193f81109b2d
+=======
+}
+>>>>>>> Chouaib-60992

@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 package esi.gestion.controller;
 
 import esi.gestion.model.Facture;
@@ -31,6 +32,8 @@ public class FactureController {
 
 }
 =======
+=======
+>>>>>>> Chouaib-60992
 package esi.gestion.controller;
 
 import esi.gestion.model.Facture;
@@ -50,6 +53,11 @@ public class FactureController {
     public FactureController(Facture factureModel, ViewController view) {
         this.factureModel = factureModel;
         this.view = view;
+<<<<<<< HEAD
+=======
+
+        this.factureModel.addObserver(view);
+>>>>>>> Chouaib-60992
     }
 
     public FactureDto importerFacture(String path) throws TesseractException, IOException {
@@ -104,4 +112,7 @@ public class FactureController {
         return factureModel.calculerMontantFournisseur(fournisseur, estPaye);
     }
 }
+<<<<<<< HEAD
 >>>>>>> bc94d21e489cd849396dad4f32f6193f81109b2d
+=======
+>>>>>>> Chouaib-60992
