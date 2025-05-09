@@ -5,58 +5,88 @@ import esi.gestion.model.observer.Observer;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class ThreadManager implements Observable {
     private List<Observer> observers;
-    private ExecutorService executorService;
-
-    private static final int MAX_THREADS = 1; // Nombre maximum de threads simultanés
+    private List<Thread> threadList;
+    private boolean running;
 
     public ThreadManager() {
         this.observers = new ArrayList<>();
+        this.threadList = new ArrayList<>();
+        this.running = true;
+    }
 
-        // Création d'un pool de threads avec une factory personnalisée
-        this.executorService = Executors.newFixedThreadPool(MAX_THREADS, new ThreadFactory() {
-            private final AtomicInteger threadNumber = new AtomicInteger(1);
-
-            @Override
-            public Thread newThread(Runnable r) {
-                Thread thread = new Thread(r, "FactureImport-" + threadNumber.getAndIncrement());
-                thread.setDaemon(true); // Les threads s'arrêteront quand l'application se termine
-                return thread;
+    /**
+     * Exécute une tâche dans un nouveau thread
+     */
+    public synchronized void executerThread(Runnable runnable) {
+        Thread thread = new Thread(() -> {
+            synchronized (ThreadManager.class) {
+                try {
+                    runnable.run();
+                } catch (Exception e) {
+                    notifyObservers("ERROR:" + e.getMessage());
+                }
             }
         });
+        thread.setDaemon(true);
+        threadList.add(thread);
+        thread.start();
     }
 
-    public void executerThread(Runnable runnable) {
-        executorService.submit(runnable);
+    /**
+     * Gère les threads (supprime les threads terminés)
+     */
+    public synchronized void gererThread() {
+        List<Thread> threadsToRemove = new ArrayList<>();
+        for (Thread thread : threadList) {
+            if (!thread.isAlive()) {
+                threadsToRemove.add(thread);
+            }
+        }
+        threadList.removeAll(threadsToRemove);
     }
 
+    /**
+     * Ajoute un observateur de manière thread-safe
+     */
     @Override
-    public void addObserver(Observer observer) {
+    public synchronized void addObserver(Observer observer) {
         if (!observers.contains(observer)) {
             observers.add(observer);
         }
     }
 
+    /**
+     * Supprime un observateur de manière thread-safe
+     */
     @Override
-    public void removeObserver(Observer observer) {
+    public synchronized void removeObserver(Observer observer) {
         observers.remove(observer);
     }
 
+    /**
+     * Notifie tous les observateurs de manière thread-safe
+     */
     @Override
-    public void notifyObservers(Object data) {
+    public synchronized void notifyObservers(Object data) {
         for (Observer observer : observers) {
             observer.update(this, data);
         }
     }
 
-    public void arreter() {
-        executorService.shutdown();
+    /**
+     * Arrête tous les threads
+     */
+    public synchronized void arreter() {
+        running = false;
+        for (Thread thread : threadList) {
+            try {
+                thread.interrupt();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
     }
 }
-

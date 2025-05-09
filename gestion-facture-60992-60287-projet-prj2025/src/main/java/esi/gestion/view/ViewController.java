@@ -44,6 +44,9 @@ public class ViewController implements Observer {
     private TableColumn<FournisseurDto, Boolean> colTVA;
 
     @FXML
+    private TableColumn<FournisseurDto, String> colAdresse;
+
+    @FXML
     private TableColumn<FactureDto, Integer> colProduitNom;
 
     @FXML
@@ -132,11 +135,9 @@ public class ViewController implements Observer {
         // Configuration des colonnes pour la table des fournisseurs
         colFournisseur.setCellValueFactory(new PropertyValueFactory<>("fournisseur"));
 
-        // Personnaliser la colonne "Du" pour afficher le montant au lieu de la date si estPayer est false
+        // Configure the "from" column (colId) to show the total amount of all invoices for each supplier
         colId.setCellFactory(column -> {
             return new TableCell<FournisseurDto, Date>() {
-                private SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-
                 @Override
                 protected void updateItem(Date item, boolean empty) {
                     super.updateItem(item, empty);
@@ -144,19 +145,31 @@ public class ViewController implements Observer {
                         setText(null);
                     } else {
                         FournisseurDto fournisseur = getTableView().getItems().get(getIndex());
-                        if (fournisseur.isEstPayer()) {
-                            // Si la facture est payée, afficher la date
-                            setText(format.format(item));
-                        } else {
-                            // Si la facture n'est pas payée, afficher le montant total
-                            double montantTotal = factureController.calculerMontantFournisseur(
-                                    fournisseur.getFournisseur(), false);
-                            setText(String.format("%.2f €", montantTotal));
-                        }
+                        // Calculate the total amount for this supplier using supplier ID
+                        double totalAmount = factureController.calculateTotalAmountForSupplier(fournisseur.getId());
+                        setText(String.format("%.2f €", totalAmount));
                     }
                 }
             };
         });
+
+        // Handle supplier click event to show all related invoices
+        factureTable.setRowFactory(tv -> {
+            TableRow<FournisseurDto> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (!row.isEmpty() && event.getClickCount() == 1) {
+                    FournisseurDto selectedSupplier = row.getItem();
+                    System.out.println("Selected supplier: " + selectedSupplier.getFournisseur() + " (ID: " + selectedSupplier.getId() + ")");
+                    // Filter invoices by supplier ID
+                    filtrerFacturesParFournisseurId(selectedSupplier.getId());
+                    // Update total amount
+                    updateMontantTotal(selectedSupplier.getId());
+                }
+            });
+            return row;
+        });
+
+        colAdresse.setCellValueFactory(new PropertyValueFactory<>("address"));
 
         colTVA.setCellValueFactory(new PropertyValueFactory<>("estPayer"));
 
@@ -184,26 +197,37 @@ public class ViewController implements Observer {
         colProduitQuantite.setCellValueFactory(new PropertyValueFactory<>("montant"));
         colTva.setCellValueFactory(new PropertyValueFactory<>("tva"));
         colEstPaye.setCellValueFactory(new PropertyValueFactory<>("estPayer"));
-
-        // Configurer la sélection dans la table des fournisseurs pour afficher les factures correspondantes
-        factureTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
-            if (newSelection != null) {
-                // Filtrer les factures par fournisseur
-                filtrerFacturesParFournisseur(newSelection.getFournisseur());
-
-                // Mettre à jour le montant total
-                updateMontantTotal(newSelection.getFournisseur());
-            }
-        });
     }
 
-    private void filtrerFacturesParFournisseur(String fournisseur) {
-        List<FactureDto> factures = factureController.rechercherFacturesParFournisseur(fournisseur);
+    // Ensure this method gets all invoices for a supplier by ID
+    private void filtrerFacturesParFournisseurId(int fournisseurId) {
+        System.out.println("Filtering invoices for supplier ID: " + fournisseurId);
+        List<FactureDto> factures = factureController.getFacturesForFournisseur(fournisseurId);
+        System.out.println("Found " + factures.size() + " invoice(s) for this supplier");
         ObservableList<FactureDto> facturesObservable = FXCollections.observableArrayList(factures);
         produitTable.setItems(facturesObservable);
     }
 
+    // Update the total amount display based on supplier ID
+    private void updateMontantTotal(int supplierId) {
+        double montantTotal = factureController.calculateTotalAmountForSupplier(supplierId);
+        montantTotalLabel.setText(String.format("%.2f €", montantTotal));
+    }
+
+    // Legacy method - now calls the ID version
     private void updateMontantTotal(String fournisseur) {
+        // Find the supplier ID for this fournisseur name (if possible)
+        // Otherwise fallback to the old calculation
+        List<FournisseurDto> fournisseurs = factureController.getUniqueFournisseurs(false);
+        for (FournisseurDto f : fournisseurs) {
+            if (f.getFournisseur().equals(fournisseur)) {
+                // Found the supplier, use the ID-based method
+                updateMontantTotal(f.getId());
+                return;
+            }
+        }
+        
+        // Fallback to old calculation if supplier ID not found
         double montantTotal = factureController.calculerMontantFournisseur(fournisseur, false);
         montantTotalLabel.setText(String.format("%.2f €", montantTotal));
     }
@@ -223,7 +247,8 @@ public class ViewController implements Observer {
         // Configurer la case à cocher pour les factures impayées
         checkImpayees.setOnAction(event -> {
             boolean montrerImpayees = checkImpayees.isSelected();
-            List<FournisseurDto> fournisseurs = factureController.getFournisseursByPayement(!montrerImpayees);
+            // Utiliser la méthode qui évite les doublons de fournisseurs
+            List<FournisseurDto> fournisseurs = factureController.getUniqueFournisseurs(!montrerImpayees);
             factureTable.setItems(FXCollections.observableArrayList(fournisseurs));
 
             List<FactureDto> factures = factureController.getFacturesByPayement(!montrerImpayees);
@@ -338,7 +363,9 @@ public class ViewController implements Observer {
     }
 
     public void chargerFournisseurs() {
-        List<FournisseurDto> fournisseurs = factureController.getAllFournisseurs();
+        boolean montrerImpayees = checkImpayees != null && checkImpayees.isSelected();
+        // Utiliser la nouvelle méthode qui évite les doublons de fournisseurs
+        List<FournisseurDto> fournisseurs = factureController.getUniqueFournisseurs(!montrerImpayees);
         ObservableList<FournisseurDto> fournisseursObservable = FXCollections.observableArrayList(fournisseurs);
         factureTable.setItems(fournisseursObservable);
     }

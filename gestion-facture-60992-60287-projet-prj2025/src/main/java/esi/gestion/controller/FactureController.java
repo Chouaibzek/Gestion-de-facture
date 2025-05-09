@@ -89,6 +89,36 @@ public class FactureController {
         return factureModel.calculerMontantFournisseur(fournisseur, estPaye);
     }
 
+    /**
+     * Récupère la liste des fournisseurs avec des noms uniques (sans doublons).
+     * 
+     * @param estPaye Si true, privilégie les fournisseurs avec des factures payées.
+     *                Si false, privilégie les fournisseurs avec des factures non payées.
+     * @return une liste de FournisseurDto avec des noms uniques
+     */
+    public List<FournisseurDto> getUniqueFournisseurs(boolean estPaye) {
+        return factureModel.getUniqueFournisseurs(estPaye);
+    }
+
+    /**
+     * Récupère toutes les factures associées à un fournisseur spécifique par son ID.
+     * 
+     * @param fournisseurId L'ID du fournisseur dont on veut récupérer les factures
+     * @return Une liste de FactureDto contenant toutes les factures du fournisseur
+     */
+    public List<FactureDto> getFacturesForFournisseur(int fournisseurId) {
+        return factureModel.getFacturesForFournisseur(fournisseurId);
+    }
+
+    /**
+     * Calculate the total amount of all invoices for a specific supplier by ID
+     * @param supplierId The ID of the supplier
+     * @return The total amount of all invoices for this supplier
+     */
+    public double calculateTotalAmountForSupplier(int supplierId) {
+        return factureModel.calculateTotalAmountForSupplier(supplierId);
+    }
+
     public void arreterThreads() {
         threadManager.arreter();
     }

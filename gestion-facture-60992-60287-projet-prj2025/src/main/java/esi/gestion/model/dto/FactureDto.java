@@ -9,11 +9,12 @@ public class FactureDto {
     private Date date;
     private int tva;
     private boolean estPayer;
+    private int fournisseurId; // ID reference to the supplier
+    private String nomFournisseur; // Name of the supplier for display purposes
 
     public int getId() {
         return id;
     }
-
 
     public boolean isEstPayer() {
         return estPayer;
@@ -31,6 +32,21 @@ public class FactureDto {
         return montant;
     }
 
+    public int getFournisseurId() {
+        return fournisseurId;
+    }
+
+    public void setFournisseurId(int fournisseurId) {
+        this.fournisseurId = fournisseurId;
+    }
+
+    public String getNomFournisseur() {
+        return nomFournisseur;
+    }
+
+    public void setNomFournisseur(String nomFournisseur) {
+        this.nomFournisseur = nomFournisseur;
+    }
 
     public void setId(int id) {
         this.id = id;
