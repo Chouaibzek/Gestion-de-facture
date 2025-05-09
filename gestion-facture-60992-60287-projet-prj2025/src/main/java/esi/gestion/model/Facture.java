@@ -79,11 +79,8 @@ public class Facture implements Observable {
 
         sauvegarder(factureDto, fournisseurDto);
 
-<<<<<<< HEAD
-=======
         notifyObservers(factureDto);
 
->>>>>>> Chouaib-60992
         return factureDto;
     }
 
