@@ -3,6 +3,7 @@ package esi.gestion.controller;
 import esi.gestion.model.Facture;
 import esi.gestion.model.dto.FactureDto;
 import esi.gestion.model.dto.FournisseurDto;
+import esi.gestion.model.thread.ThreadManager;
 import esi.gestion.view.ViewController;
 import net.sourceforge.tess4j.TesseractException;
 
@@ -13,15 +14,31 @@ import java.util.List;
 public class FactureController {
     private Facture factureModel;
     private ViewController view;
+    private ThreadManager threadManager;
 
     public FactureController(Facture factureModel, ViewController view) {
         this.factureModel = factureModel;
         this.view = view;
+        this.threadManager = new ThreadManager();
         this.factureModel.addObserver(view);
+        this.threadManager.addObserver(view);
     }
 
     public FactureDto importerFacture(String path) throws TesseractException, IOException {
         return factureModel.importerFacture(path);
+    }
+
+    public void importerFacturesAsync(List<String> paths) {
+        for (String path : paths) {
+            threadManager.executerThread(() -> {
+                try {
+                    FactureDto factureDto = importerFacture(path);
+                    threadManager.notifyObservers("IMPORT_SUCCESS:" + path);
+                } catch (Exception e) {
+                    threadManager.notifyObservers("IMPORT_ERROR:" + path + ":" + e.getMessage());
+                }
+            });
+        }
     }
 
     public void sauvegarderFacture(FactureDto factureDto, FournisseurDto fournisseurDto) {
@@ -70,5 +87,9 @@ public class FactureController {
 
     public double calculerMontantFournisseur(String fournisseur, boolean estPaye) {
         return factureModel.calculerMontantFournisseur(fournisseur, estPaye);
+    }
+
+    public void arreterThreads() {
+        threadManager.arreter();
     }
 }

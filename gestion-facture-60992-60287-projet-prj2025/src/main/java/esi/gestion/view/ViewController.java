@@ -19,6 +19,7 @@ import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class ViewController implements Observer {
     @FXML
@@ -84,29 +85,44 @@ public class ViewController implements Observer {
 
     @Override
     public void update(Observable observable, Object data) {
-        // Handle updates from Observable objects
         Platform.runLater(() -> {
             if (data instanceof String) {
-                String action = (String) data;
-                switch (action) {
-                    case "SAVE":
-                    case "IMPORT":
-                        // Refresh data when a new invoice is saved or imported
-                        chargerFactures();
-                        chargerFournisseurs();
-                        updateMontantTotal();
-                        break;
-                    case "PAYMENT_STATUS_CHANGE":
-                        // Refresh when payment status changes
-                        chargerFactures();
-                        chargerFournisseurs();
-                        updateMontantTotal();
-                        break;
-                    default:
-                        // Generic refresh for other actions
-                        chargerFactures();
-                        chargerFournisseurs();
-                        break;
+                String message = (String) data;
+
+                if (message.startsWith("IMPORT_SUCCESS:")) {
+                    // Une facture a été importée avec succès
+                    String path = message.substring(15);
+                    String fileName = new File(path).getName();
+                    resultTextArea.appendText("Facture " + fileName + " importée avec succès\n");
+
+                    // Rafraîchir les données
+                    chargerFactures();
+                    chargerFournisseurs();
+                    updateMontantTotal();
+                }
+                else if (message.startsWith("IMPORT_ERROR:")) {
+                    // Une erreur s'est produite lors de l'importation
+                    String[] parts = message.substring(13).split(":", 2);
+                    String path = parts[0];
+                    String error = parts.length > 1 ? parts[1] : "Erreur inconnue";
+                    String fileName = new File(path).getName();
+                    resultTextArea.appendText("Erreur lors de l'importation de " + fileName + ": " + error + "\n");
+                }
+                else {
+                    // Traitement des autres types de notifications (comme dans votre code existant)
+                    switch (message) {
+                        case "SAVE":
+                        case "IMPORT":
+                        case "PAYMENT_STATUS_CHANGE":
+                            chargerFactures();
+                            chargerFournisseurs();
+                            updateMontantTotal();
+                            break;
+                        default:
+                            chargerFactures();
+                            chargerFournisseurs();
+                            break;
+                    }
                 }
             }
         });
@@ -248,14 +264,16 @@ public class ViewController implements Observer {
         boolean success = false;
 
         if (db.hasFiles()) {
-            // Chercher le premier fichier PDF dans la liste des fichiers déposés
-            File pdfFile = db.getFiles().stream()
+            // Filtrer pour ne garder que les fichiers PDF
+            List<String> pdfFiles = db.getFiles().stream()
                     .filter(file -> file.getName().toLowerCase().endsWith(".pdf"))
-                    .findFirst()
-                    .orElse(null);
+                    .map(File::getAbsolutePath)
+                    .collect(Collectors.toList());
 
-            if (pdfFile != null) {
-                processFile(pdfFile);
+            if (!pdfFiles.isEmpty()) {
+                // Traiter tous les fichiers PDF en parallèle
+                resultTextArea.setText("Traitement de " + pdfFiles.size() + " fichiers...");
+                factureController.importerFacturesAsync(pdfFiles);
                 success = true;
             }
         }

@@ -12,6 +12,9 @@ import javafx.stage.Stage;
 import java.io.IOException;
 
 public class FactureScannerApp extends Application {
+
+    private FactureController factureController;
+
     @Override
     public void start(Stage primaryStage) throws IOException {
         // Chargement du fichier FXML existant
@@ -23,7 +26,7 @@ public class FactureScannerApp extends Application {
 
         Facture factureModel = new Facture();
 
-        FactureController factureController = new FactureController(factureModel, viewController);
+        factureController = new FactureController(factureModel, viewController);
 
         viewController.setController(factureController);
         viewController.init();
@@ -33,6 +36,14 @@ public class FactureScannerApp extends Application {
         primaryStage.setTitle("Scanner de Factures");
         primaryStage.setScene(scene);
         primaryStage.show();
+    }
+
+    @Override
+    public void stop() {
+        // Méthode appelée lors de la fermeture de l'application
+        if (factureController != null) {
+            factureController.arreterThreads();
+        }
     }
 
     public static void main(String[] args) {
