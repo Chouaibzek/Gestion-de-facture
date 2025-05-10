@@ -8,6 +8,8 @@ import esi.gestion.model.repository.DatabaseRepository;
 import net.sourceforge.tess4j.TesseractException;
 
 import java.io.IOException;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -31,7 +33,7 @@ public class Facture implements Observable {
     public Facture() {
         this.scanner = new FactureScanner();
         this.repository = new DatabaseRepository();
-        this.estPayer = false; // Par défaut, la facture n'est pas payée
+        this.estPayer = false; 
         this.observers = new ArrayList<>();
     }
 
@@ -61,7 +63,6 @@ public class Facture implements Observable {
 
     public FactureDto importerFacture(String path) throws TesseractException, IOException {
         Facture factureScannee = scanner.scanFacture(path);
-        // Copier les données de la facture scannée dans cette instance
         this.fournisseur = factureScannee.getFournisseur();
         this.montant = factureScannee.getMontant();
         this.date = factureScannee.getDate();
@@ -69,7 +70,6 @@ public class Facture implements Observable {
         this.idFacture = factureScannee.getIdFacture();
         this.tva = factureScannee.getTva();
         this.estPayer = factureScannee.isEstPayer();
-        // Convertir en DTO et sauvegarder
         FactureDto factureDto = convertirEnFactureDto();
         FournisseurDto fournisseurDto = convertirEnFournisseurDto();
         sauvegarder(factureDto, fournisseurDto);
@@ -77,18 +77,58 @@ public class Facture implements Observable {
         return factureDto;
     }
 
-    // Méthodes d'accès aux données encapsulées
     public List<FactureDto> getAllFactures() {
+        String sql = "SELECT f.*, s.fournisseur as nomFournisseur FROM factures f " +
+                "LEFT JOIN fournisseurs s ON f.fournisseurId = s.id";
         List<FactureDto> result = new ArrayList<>();
-        result.addAll(repository.checkPayementFacture(true));
-        result.addAll(repository.checkPayementFacture(false));
+        
+        try (Statement stmt = repository.getConnection().createStatement();
+             java.sql.ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                FactureDto facture = createFactureDtoFromResultSet(rs);
+                result.add(facture);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        
         return result;
     }
 
-    /**
-     * Retourne la liste de tous les fournisseurs, qu'ils aient des factures payées ou non.
-     * @return une liste de FournisseurDto, qui contient les informations de chaque fournisseur.
-     */
+    private FactureDto createFactureDtoFromResultSet(java.sql.ResultSet rs) throws SQLException {
+        FactureDto facture = new FactureDto();
+        facture.setId(rs.getInt("id"));
+        facture.setMontant(rs.getDouble("montant"));
+        
+        String dateStr = rs.getString("date");
+        parseAndSetDate(facture, dateStr);
+        
+        facture.setTva(rs.getInt("tva"));
+        facture.setEstPayer(rs.getBoolean("estPayer"));
+        facture.setFournisseurId(rs.getInt("fournisseurId"));
+        
+        String nomFournisseur = rs.getString("nomFournisseur");
+        if (nomFournisseur != null) {
+            facture.setNomFournisseur(nomFournisseur);
+        }
+        
+        return facture;
+    }
+
+    private void parseAndSetDate(FactureDto dto, String dateStr) {
+        if (dateStr != null && !dateStr.isEmpty()) {
+            try {
+                SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                Date date = format.parse(dateStr);
+                dto.setDate(date);
+            } catch (Exception e) {
+                dto.setDate(new Date());
+            }
+        } else {
+            dto.setDate(new Date());
+        }
+    }
+
     public List<FournisseurDto> getAllFournisseurs() {
         List<FournisseurDto> result = new ArrayList<>();
         result.addAll(repository.checkPayementFournisseur(true));
@@ -96,20 +136,10 @@ public class Facture implements Observable {
         return result;
     }
 
-    /**
-     * Retourne la liste des factures en fonction de leur statut de paiement.
-     * @param estPaye un booléen indiquant si les factures recherchées doivent être payées (true) ou non payées (false).
-     * @return une liste de FactureDto correspondant au statut de paiement spécifié.
-     */
     public List<FactureDto> getFacturesByPayement(boolean estPaye) {
         return repository.checkPayementFacture(estPaye);
     }
 
-    /**
-     * Retourne la liste des fournisseurs en fonction de leur statut de paiement des factures.
-     * @param estPaye un booléen indiquant si les fournisseurs recherchés doivent avoir des factures payées (true) ou non payées (false).
-     * @return une liste de FournisseurDto correspondant au statut de paiement spécifié.
-     */
     public List<FournisseurDto> getFournisseursByPayement(boolean estPaye) {
         return repository.checkPayementFournisseur(estPaye);
     }
@@ -131,7 +161,6 @@ public class Facture implements Observable {
     }
 
     public List<FactureDto> rechercherFacturesParFournisseur(String fournisseur) {
-        // Pour l'instant, retourner toutes les factures
         return getAllFactures();
     }
 
@@ -141,7 +170,6 @@ public class Facture implements Observable {
 
     public double calculerMontantFournisseur(String fournisseur, boolean estPaye) {
         try {
-            // Utiliser une version simplifiée qui évite l'erreur SQL
             return repository.calculeMontantTotal(estPaye);
         } catch (Exception e) {
             e.printStackTrace();
@@ -149,36 +177,63 @@ public class Facture implements Observable {
         }
     }
 
-    /**
-     * Calculate the total amount of all invoices for a specific supplier by ID
-     * @param supplierId The ID of the supplier
-     * @return The total amount of all invoices for this supplier
-     */
     public double calculateTotalAmountForSupplier(int supplierId) {
         return repository.calculateTotalAmountForSupplier(supplierId);
     }
 
-    // Méthode pour convertir cette Facture en FactureDto
+    public List<FournisseurDto> getUniqueFournisseurs(boolean estPaye) {
+        List<FournisseurDto> allFournisseurs = getAllFournisseurs();
+        
+        Map<String, FournisseurDto> uniqueFournisseurs = new java.util.HashMap<>();
+        
+        allFournisseurs.stream()
+            .filter(f -> f.isEstPayer() == estPaye)
+            .forEach(f -> uniqueFournisseurs.put(f.getFournisseur(), f));
+        
+        allFournisseurs.forEach(f -> 
+            uniqueFournisseurs.putIfAbsent(f.getFournisseur(), f));
+        
+        // Calculate unpaid total for each supplier
+        List<FournisseurDto> result = new ArrayList<>(uniqueFournisseurs.values());
+        for (FournisseurDto fournisseur : result) {
+            List<FactureDto> factures = repository.getFacturesForFournisseur(fournisseur.getId());
+            double unpaidTotal = factures.stream()
+                .filter(f -> !f.isEstPayer())
+                .mapToDouble(FactureDto::getMontant)
+                .sum();
+            fournisseur.setTotalUnpaidAmount(unpaidTotal);
+        }
+        
+        return result;
+    }
+    
+    /**
+     * Updates the payment status of an invoice in the database
+     * @param invoice The invoice with the updated payment status
+     */
+    public void updatePaymentStatus(FactureDto invoice) {
+        repository.updateInvoicePaymentStatus(invoice.getId(), invoice.isEstPayer());
+        notifyObservers("PAYMENT_STATUS_CHANGE");
+    }
+    
+    public List<FactureDto> getFacturesForFournisseur(int fournisseurId) {
+        return repository.getFacturesForFournisseur(fournisseurId);
+    }
+
     public FactureDto convertirEnFactureDto() {
         FactureDto dto = new FactureDto();
         dto.setId(this.id);
         dto.setMontant(this.montant);
-        // Convertir la TVA de double à int
         dto.setTva((int) this.tva);
         dto.setEstPayer(this.estPayer);
-        // Set the supplier information
         dto.setNomFournisseur(this.fournisseur);
-        // The supplier ID will be set when saving the invoice in the repository
-        // through the findOrCreateFournisseur method
-        // Convertir la date String en Date
+        
         if (this.date != null && !this.date.isEmpty()) {
             try {
-                // Format de date selon ce qui est extrait par l'OCR (par exemple, DD/MM/YYYY)
                 SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
                 Date dateObj = format.parse(this.date);
                 dto.setDate(dateObj);
             } catch (ParseException e) {
-                // En cas d'erreur, utiliser la date actuelle
                 dto.setDate(new Date());
             }
         } else {
@@ -187,13 +242,12 @@ public class Facture implements Observable {
         return dto;
     }
 
-    // Méthode pour convertir cette Facture en FournisseurDto
     public FournisseurDto convertirEnFournisseurDto() {
         FournisseurDto dto = new FournisseurDto();
         dto.setFournisseur(this.fournisseur);
         dto.setEstPayer(this.estPayer);
         dto.setAddress(this.adresseFournisseur);
-        // Convertir la date String en Date
+        
         if (this.date != null && !this.date.isEmpty()) {
             try {
                 SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
@@ -208,45 +262,6 @@ public class Facture implements Observable {
         return dto;
     }
 
-    /**
-     * Retourne la liste des fournisseurs avec des noms uniques, en évitant les doublons.
-     * Si un fournisseur a des factures payées et non payées, le statut sera déterminé par estPaye.
-     * @param estPaye Si true, privilégie les fournisseurs avec des factures payées. Si false, privilégie les fournisseurs avec des factures non payées.
-     * @return une liste de FournisseurDto avec des noms uniques.
-     */
-    public List<FournisseurDto> getUniqueFournisseurs(boolean estPaye) {
-        // Récupérer tous les fournisseurs
-        List<FournisseurDto> allFournisseurs = new ArrayList<>();
-        allFournisseurs.addAll(repository.checkPayementFournisseur(true));
-        allFournisseurs.addAll(repository.checkPayementFournisseur(false));
-        // Utiliser une Map pour conserver un seul fournisseur par nom
-        Map<String, FournisseurDto> uniqueFournisseurs = new java.util.HashMap<>();
-        // Premier parcours: ajouter les fournisseurs avec le statut de paiement préféré
-        for (FournisseurDto f : allFournisseurs) {
-            if (f.isEstPayer() == estPaye) {
-                uniqueFournisseurs.put(f.getFournisseur(), f);
-            }
-        }
-        // Second parcours: ajouter les fournisseurs manquants
-        for (FournisseurDto f : allFournisseurs) {
-            if (!uniqueFournisseurs.containsKey(f.getFournisseur())) {
-                uniqueFournisseurs.put(f.getFournisseur(), f);
-            }
-        }
-        // Retourner la liste des fournisseurs uniques
-        return new ArrayList<>(uniqueFournisseurs.values());
-    }
-
-    /**
-     * Récupère toutes les factures associées à un fournisseur spécifique par son ID.
-     * @param fournisseurId L'ID du fournisseur dont on veut récupérer les factures
-     * @return Une liste de FactureDto contenant toutes les factures du fournisseur
-     */
-    public List<FactureDto> getFacturesForFournisseur(int fournisseurId) {
-        return repository.getFacturesForFournisseur(fournisseurId);
-    }
-
-    // Getters et Setters
     public String getFournisseur() {
         return fournisseur;
     }

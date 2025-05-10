@@ -100,21 +100,29 @@ public class FactureController {
     }
 
     /**
-     * Récupère toutes les factures associées à un fournisseur spécifique par son ID.
-     * @param fournisseurId L'ID du fournisseur dont on veut récupérer les factures
-     * @return Une liste de FactureDto contenant toutes les factures du fournisseur
+     * Updates the payment status of an invoice in the database
+     * @param invoice The invoice with the updated payment status
+     */
+    public void updatePaymentStatus(FactureDto invoice) {
+        factureModel.updatePaymentStatus(invoice);
+    }
+
+    /**
+     * Gets all invoices for a specific supplier
+     * @param fournisseurId The supplier ID
+     * @return List of invoices for the supplier
      */
     public List<FactureDto> getFacturesForFournisseur(int fournisseurId) {
         return factureModel.getFacturesForFournisseur(fournisseurId);
     }
 
     /**
-     * Calculate the total amount of all invoices for a specific supplier by ID
-     * @param supplierId The ID of the supplier
-     * @return The total amount of all invoices for this supplier
+     * Calculates the total amount for all invoices of a supplier
+     * @param fournisseurId The supplier ID
+     * @return The total amount
      */
-    public double calculateTotalAmountForSupplier(int supplierId) {
-        return factureModel.calculateTotalAmountForSupplier(supplierId);
+    public double calculateTotalAmountForSupplier(int fournisseurId) {
+        return factureModel.calculateTotalAmountForSupplier(fournisseurId);
     }
 
     public void arreterThreads() {

@@ -70,7 +70,7 @@ public class FactureScanner {
         }
 
         // Extraction de l'adresse du fournisseur
-        Pattern adressePattern = Pattern.compile("(?i)adresse\\s*:?\\s*([^\\n]+(?:\\n[^\\n]+){0,3})");
+        Pattern adressePattern = Pattern.compile("(?i)adresse\\s*:?\\s*([^\\n]+)");
         Matcher adresseMatcher = adressePattern.matcher(text);
         if (adresseMatcher.find()) {
             facture.setAdresseFournisseur(adresseMatcher.group(1).trim());

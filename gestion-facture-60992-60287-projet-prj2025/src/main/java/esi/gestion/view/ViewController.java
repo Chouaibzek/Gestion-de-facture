@@ -18,8 +18,11 @@ import javafx.scene.input.TransferMode;
 import java.io.File;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class ViewController implements Observer {
@@ -34,7 +37,7 @@ public class ViewController implements Observer {
     @FXML
     private TableColumn<FournisseurDto, String> colFournisseur;
     @FXML
-    private TableColumn<FournisseurDto, Date> colId;
+    private TableColumn<FournisseurDto, String> colId;
     @FXML
     private TableColumn<FournisseurDto, Boolean> colTVA;
     @FXML
@@ -52,17 +55,35 @@ public class ViewController implements Observer {
     @FXML
     private Label montantTotalLabel;
     @FXML
+    private Label customerLabel; 
+    @FXML
     private TextField searchField;
     @FXML
     private Button searchButton;
     @FXML
     private CheckBox checkImpayees;
+    @FXML
+    private Button togglePaymentButton;
+    @FXML
+    private Label nombreFacturesLabel;
 
     private FactureController factureController;
+    private boolean currentInvoicePaidStatus = false;
+    private FactureDto currentSelectedInvoice = null;
 
     public void initialize() {
         setupDragAndDrop();
         setupTableColumns();
+        
+        if (customerLabel != null) {
+            customerLabel.setText("Client: Aucun sélectionné");
+        }
+        
+        // Initialize toggle payment button as disabled until an invoice is selected
+        if (togglePaymentButton != null) {
+            togglePaymentButton.setDisable(true);
+            togglePaymentButton.setText("Sélectionnez une facture");
+        }
     }
 
     public void init() {
@@ -77,17 +98,19 @@ public class ViewController implements Observer {
             if (data instanceof String) {
                 String message = (String) data;
                 if (message.startsWith("IMPORT_SUCCESS:")) {
-                    // Une facture a été importée avec succès
                     String path = message.substring(15);
                     String fileName = new File(path).getName();
                     resultTextArea.appendText("Facture " + fileName + " importée avec succès\n");
-                    // Rafraîchir les données
                     chargerFactures();
                     chargerFournisseurs();
-                    updateMontantTotal();
+                    
+                    // Update the right panel if a supplier is selected
+                    FournisseurDto selectedSupplier = factureTable.getSelectionModel().getSelectedItem();
+                    if (selectedSupplier != null) {
+                        refreshInvoicesForSelectedSupplier(selectedSupplier);
+                    }
                 }
                 else if (message.startsWith("IMPORT_ERROR:")) {
-                    // Une erreur s'est produite lors de l'importation
                     String[] parts = message.substring(13).split(":", 2);
                     String path = parts[0];
                     String error = parts.length > 1 ? parts[1] : "Erreur inconnue";
@@ -95,18 +118,26 @@ public class ViewController implements Observer {
                     resultTextArea.appendText("Erreur lors de l'importation de " + fileName + ": " + error + "\n");
                 }
                 else {
-                    // Traitement des autres types de notifications (comme dans votre code existant)
                     switch (message) {
                         case "SAVE":
                         case "IMPORT":
                         case "PAYMENT_STATUS_CHANGE":
                             chargerFactures();
                             chargerFournisseurs();
-                            updateMontantTotal();
+                            // Update the right panel if a supplier is selected
+                            FournisseurDto selectedSupplier = factureTable.getSelectionModel().getSelectedItem();
+                            if (selectedSupplier != null) {
+                                refreshInvoicesForSelectedSupplier(selectedSupplier);
+                            }
                             break;
                         default:
                             chargerFactures();
                             chargerFournisseurs();
+                            // Update the right panel if a supplier is selected
+                            FournisseurDto defaultSelectedSupplier = factureTable.getSelectionModel().getSelectedItem();
+                            if (defaultSelectedSupplier != null) {
+                                refreshInvoicesForSelectedSupplier(defaultSelectedSupplier);
+                            }
                             break;
                     }
                 }
@@ -115,91 +146,66 @@ public class ViewController implements Observer {
     }
 
     private void setupTableColumns() {
-        // Configuration des colonnes pour la table des fournisseurs
         colFournisseur.setCellValueFactory(new PropertyValueFactory<>("fournisseur"));
-
-        // Configure the "from" column (colId) to show the total amount of all invoices for each supplier
-        colId.setCellFactory(column -> {
-            return new TableCell<FournisseurDto, Date>() {
-                @Override
-                protected void updateItem(Date item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty) {
-                        setText(null);
-                    } else {
-                        FournisseurDto fournisseur = getTableView().getItems().get(getIndex());
-                        // Calculate the total amount for this supplier using supplier ID
-                        double totalAmount = factureController.calculateTotalAmountForSupplier(fournisseur.getId());
-                        setText(String.format("%.2f €", totalAmount));
-                    }
-                }
-            };
+        
+        // Set the date column to show the total unpaid amount for each supplier
+        colId.setCellValueFactory(cellData -> {
+            double unpaidAmount = cellData.getValue().getTotalUnpaidAmount();
+            return new javafx.beans.property.SimpleStringProperty(String.format("%.2f €", unpaidAmount));
         });
-
-        // Handle supplier click event to show all related invoices
-        factureTable.setRowFactory(tv -> {
-            TableRow<FournisseurDto> row = new TableRow<>();
-            row.setOnMouseClicked(event -> {
-                if (!row.isEmpty() && event.getClickCount() == 1) {
-                    FournisseurDto selectedSupplier = row.getItem();
-                    System.out.println("Selected supplier: " + selectedSupplier.getFournisseur() + " (ID: " + selectedSupplier.getId() + ")");
-                    // Filter invoices by supplier ID
-                    filtrerFacturesParFournisseurId(selectedSupplier.getId());
-                    // Update total amount
-                    updateMontantTotal(selectedSupplier.getId());
-                }
-            });
-            return row;
-        });
-
-        colAdresse.setCellValueFactory(new PropertyValueFactory<>("address"));
-        colAdresse.setCellFactory(column -> new TableCell<FournisseurDto, String>() {
-            @Override
-            protected void updateItem(String address, boolean empty) {
-                super.updateItem(address, empty);
-                if (empty) {
-                    setText(null);
-                } else {
-                    setText(address == null || address.trim().isEmpty() ?
-                            "Adresse non spécifiée" : address.trim());
-                    // Appliquer un style différent pour les adresses non spécifiées
-                    if (address == null || address.trim().isEmpty()) {
-                        setStyle("-fx-text-fill: #999999; -fx-font-style: italic;");
-                    } else {
-                        setStyle("");
-                    }
-                }
-            }
-        });
-
+        
         colTVA.setCellValueFactory(new PropertyValueFactory<>("estPayer"));
+        
+        // Restore the address column to show the supplier's address
+        colAdresse.setCellValueFactory(new PropertyValueFactory<>("address"));
 
-        // Configuration des colonnes pour la table des factures
         colProduitNom.setCellValueFactory(new PropertyValueFactory<>("id"));
-
-        // Formater la date sans l'heure dans le tableau des factures
-        colProduitPrix.setCellFactory(column -> {
-            return new TableCell<FactureDto, Date>() {
-                private SimpleDateFormat format = new SimpleDateFormat("EEE MMM dd yyyy");
-                @Override
-                protected void updateItem(Date item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(format.format(item));
-                    }
-                }
-            };
-        });
-
         colProduitPrix.setCellValueFactory(new PropertyValueFactory<>("date"));
         colProduitQuantite.setCellValueFactory(new PropertyValueFactory<>("montant"));
         colTva.setCellValueFactory(new PropertyValueFactory<>("tva"));
         colEstPaye.setCellValueFactory(new PropertyValueFactory<>("estPayer"));
+
+        // Set up click event handlers for the tables
+        factureTable.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> {
+            if (newValue != null) {
+                // Update the customer label with the selected supplier name
+                customerLabel.setText("Client: " + newValue.getFournisseur());
+                
+                refreshInvoicesForSelectedSupplier(newValue);
+                
+                currentSelectedInvoice = null;
+                togglePaymentButton.setDisable(true);
+            } else {
+                // Reset customer label when no supplier is selected
+                customerLabel.setText("Client: Aucun sélectionné");
+                produitTable.getItems().clear();
+                montantTotalLabel.setText("0.00 €");
+                nombreFacturesLabel.setText("0");
+                currentSelectedInvoice = null;
+                togglePaymentButton.setDisable(true);
+            }
+        });
+        
+        // Add selection listener for the invoice table to update payment toggle button
+        produitTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+            if (newSelection != null) {
+                // Update current selection
+                currentSelectedInvoice = newSelection;
+                currentInvoicePaidStatus = newSelection.isEstPayer();
+                
+                // Update button state
+                togglePaymentButton.setDisable(false);
+                updatePaymentButtonStyle();
+            } else {
+                // No selection, disable the button
+                currentSelectedInvoice = null;
+                togglePaymentButton.setDisable(true);
+                togglePaymentButton.setText("Sélectionnez une facture");
+                togglePaymentButton.setStyle("-fx-background-color: #d1d5db; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 12; -fx-min-width: 100;");
+            }
+        });
     }
 
-    // Ensure this method gets all invoices for a supplier by ID
     private void filtrerFacturesParFournisseurId(int fournisseurId) {
         System.out.println("Filtering invoices for supplier ID: " + fournisseurId);
         List<FactureDto> factures = factureController.getFacturesForFournisseur(fournisseurId);
@@ -208,96 +214,117 @@ public class ViewController implements Observer {
         produitTable.setItems(facturesObservable);
     }
 
-    // Update the total amount display based on supplier ID
     private void updateMontantTotal(int supplierId) {
         double montantTotal = factureController.calculateTotalAmountForSupplier(supplierId);
         montantTotalLabel.setText(String.format("%.2f €", montantTotal));
     }
 
-    // Legacy method - now calls the ID version
     private void updateMontantTotal(String fournisseur) {
-        // Find the supplier ID for this fournisseur name (if possible)
-        // Otherwise fallback to the old calculation
         List<FournisseurDto> fournisseurs = factureController.getUniqueFournisseurs(false);
         for (FournisseurDto f : fournisseurs) {
             if (f.getFournisseur().equals(fournisseur)) {
-                // Found the supplier, use the ID-based method
                 updateMontantTotal(f.getId());
                 return;
             }
         }
-        // Fallback to old calculation if supplier ID not found
         double montantTotal = factureController.calculerMontantFournisseur(fournisseur, false);
         montantTotalLabel.setText(String.format("%.2f €", montantTotal));
     }
 
     private void setupEventHandlers() {
-        // Configurer le bouton de recherche
         searchButton.setOnAction(event -> {
             String critere = searchField.getText();
             if (critere != null && !critere.isEmpty()) {
                 try {
-                    // Essayer de parser la date (format attendu: dd/MM/yyyy)
                     SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
                     Date date = format.parse(critere);
-                    // Si c'est une date valide, rechercher par date
                     List<FournisseurDto> resultatsFournisseurs = factureController.rechercherFournisseursByDate(date);
-                    // Éviter les doublons en utilisant un Set avec l'ID comme critère
-                    List<FournisseurDto> fournisseursUniques = resultatsFournisseurs.stream()
-                            .distinct()
-                            .collect(Collectors.toList());
+                    
+                    Map<String, FournisseurDto> uniqueSupplierMap = new HashMap<>();
+                    resultatsFournisseurs.forEach(f -> {
+                        uniqueSupplierMap.putIfAbsent(f.getFournisseur(), f);
+                    });
+                    
+                    List<FournisseurDto> fournisseursUniques = new ArrayList<>(uniqueSupplierMap.values());
                     factureTable.setItems(FXCollections.observableArrayList(fournisseursUniques));
-                    // Effacer les factures précédentes
+                    
                     produitTable.getItems().clear();
-                    // Pour le premier fournisseur trouvé, afficher ses factures
                     if (!fournisseursUniques.isEmpty()) {
                         FournisseurDto premierFournisseur = fournisseursUniques.get(0);
                         List<FactureDto> facturesDuFournisseur = factureController.getFacturesForFournisseur(premierFournisseur.getId());
-                        // Éviter les doublons de factures
                         List<FactureDto> facturesUniques = facturesDuFournisseur.stream()
                                 .distinct()
                                 .collect(Collectors.toList());
                         produitTable.setItems(FXCollections.observableArrayList(facturesUniques));
-                        // Mettre à jour le montant total pour ce fournisseur
-                        updateMontantTotal(premierFournisseur.getId());
+                        refreshInvoicesForSelectedSupplier(premierFournisseur);
                     }
                 } catch (ParseException e) {
-                    // Si ce n'est pas une date valide, rechercher par nom de fournisseur
                     List<FournisseurDto> resultatsFournisseurs = factureController.rechercherFournisseurs(critere);
-                    // Éviter les doublons
-                    List<FournisseurDto> fournisseursUniques = resultatsFournisseurs.stream()
-                            .distinct()
-                            .collect(Collectors.toList());
+                    
+                    Map<String, FournisseurDto> uniqueSupplierMap = new HashMap<>();
+                    resultatsFournisseurs.forEach(f -> {
+                        uniqueSupplierMap.putIfAbsent(f.getFournisseur(), f);
+                    });
+                    
+                    List<FournisseurDto> fournisseursUniques = new ArrayList<>(uniqueSupplierMap.values());
                     factureTable.setItems(FXCollections.observableArrayList(fournisseursUniques));
-                    // Effacer les factures précédentes
+                    
                     produitTable.getItems().clear();
-                    // Pour le premier fournisseur trouvé, afficher ses factures
                     if (!fournisseursUniques.isEmpty()) {
                         FournisseurDto premierFournisseur = fournisseursUniques.get(0);
                         List<FactureDto> facturesDuFournisseur = factureController.getFacturesForFournisseur(premierFournisseur.getId());
-                        // Éviter les doublons de factures
                         List<FactureDto> facturesUniques = facturesDuFournisseur.stream()
                                 .distinct()
                                 .collect(Collectors.toList());
                         produitTable.setItems(FXCollections.observableArrayList(facturesUniques));
-                        // Mettre à jour le montant total pour ce fournisseur
-                        updateMontantTotal(premierFournisseur.getId());
+                        refreshInvoicesForSelectedSupplier(premierFournisseur);
                     }
                 }
             } else {
-                // Si le champ de recherche est vide, réinitialiser l'affichage
                 chargerFournisseurs();
                 chargerFactures();
             }
         });
 
-        // Configuration du checkImpayees...
+        // Toggle payment button event handler
+        togglePaymentButton.setOnAction(event -> {
+            if (currentSelectedInvoice != null) {
+                // Toggle the payment status
+                currentInvoicePaidStatus = !currentInvoicePaidStatus;
+                
+                // Update button appearance
+                updatePaymentButtonStyle();
+                
+                // Update the invoice in the database
+                currentSelectedInvoice.setEstPayer(currentInvoicePaidStatus);
+                factureController.updatePaymentStatus(currentSelectedInvoice);
+                
+                // Update the table cell display immediately without re-fetching from DB
+                int selectedIndex = produitTable.getSelectionModel().getSelectedIndex();
+                if (selectedIndex >= 0) {
+                    produitTable.refresh();
+                }
+                
+                // If showing unpaid only, remove this item if it's now paid
+                if (checkImpayees.isSelected() && currentInvoicePaidStatus) {
+                    ObservableList<FactureDto> items = produitTable.getItems();
+                    items.remove(currentSelectedInvoice);
+                    produitTable.setItems(items);
+                    
+                    // Clear selection as the item is now removed
+                    currentSelectedInvoice = null;
+                    togglePaymentButton.setDisable(true);
+                    togglePaymentButton.setText("Sélectionnez une facture");
+                    togglePaymentButton.setStyle("-fx-background-color: #d1d5db; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 12; -fx-min-width: 100;");
+                }
+            }
+        });
+
         checkImpayees.setOnAction(event -> {
             boolean montrerImpayees = checkImpayees.isSelected();
             List<FournisseurDto> fournisseurs = factureController.getUniqueFournisseurs(!montrerImpayees);
             factureTable.setItems(FXCollections.observableArrayList(fournisseurs));
             List<FactureDto> factures = factureController.getFacturesByPayement(!montrerImpayees);
-            // Éviter les doublons de factures
             List<FactureDto> facturesUniques = factures.stream()
                     .distinct()
                     .collect(Collectors.toList());
@@ -306,24 +333,19 @@ public class ViewController implements Observer {
     }
 
     private void setupDragAndDrop() {
-        // Configurer les événements de drag and drop sur le label
         dropLabel.setOnDragOver(this::handleDragOver);
         dropLabel.setOnDragDropped(this::handleDragDropped);
         dropLabel.setOnDragEntered(event -> {
-            // Changer l'apparence lorsqu'un fichier est survolé
             dropLabel.setStyle("-fx-border-color: #4d90fe; -fx-border-style: dashed; -fx-border-width: 2px; -fx-background-color: #e8f0fe;");
         });
         dropLabel.setOnDragExited(event -> {
-            // Restaurer l'apparence normale
             dropLabel.setStyle("-fx-border-color: #cccccc; -fx-border-style: dashed; -fx-border-width: 2px;");
         });
     }
 
     private void handleDragOver(DragEvent event) {
-        // Accepter uniquement les fichiers
         if (event.getDragboard().hasFiles()) {
             List<File> files = event.getDragboard().getFiles();
-            // Vérifier si au moins un fichier PDF est présent
             boolean hasPdf = files.stream().anyMatch(file -> file.getName().toLowerCase().endsWith(".pdf"));
             if (hasPdf) {
                 event.acceptTransferModes(TransferMode.COPY);
@@ -336,13 +358,11 @@ public class ViewController implements Observer {
         Dragboard db = event.getDragboard();
         boolean success = false;
         if (db.hasFiles()) {
-            // Filtrer pour ne garder que les fichiers PDF
             List<String> pdfFiles = db.getFiles().stream()
                     .filter(file -> file.getName().toLowerCase().endsWith(".pdf"))
                     .map(File::getAbsolutePath)
                     .collect(Collectors.toList());
             if (!pdfFiles.isEmpty()) {
-                // Traiter tous les fichiers PDF en parallèle
                 resultTextArea.setText("Traitement de " + pdfFiles.size() + " fichiers...");
                 factureController.importerFacturesAsync(pdfFiles);
                 success = true;
@@ -354,24 +374,33 @@ public class ViewController implements Observer {
 
     private void processFile(File file) {
         try {
-            // Afficher uniquement un message simple indiquant que le traitement est en cours
             resultTextArea.setText("Traitement du fichier " + file.getName() + "...");
-            // Utiliser le scanner OCR pour analyser le fichier
             FactureDto factureDto = factureController.importerFacture(file.getAbsolutePath());
-            // Vérifier si le fournisseur a été correctement extrait
             if (factureDto == null) {
                 resultTextArea.setText("Erreur: Impossible de traiter la facture.");
                 return;
             }
 
-            // Afficher simplement un message de confirmation
+            // Save and refresh tables to show updated totals immediately
+            // Create a supplier DTO for the invoice if needed
+            FournisseurDto fournisseurDto = new FournisseurDto();
+            fournisseurDto.setFournisseur(factureDto.getNomFournisseur());
+            fournisseurDto.setId(factureDto.getFournisseurId());
+            
+            factureController.sauvegarderFacture(factureDto, fournisseurDto);
+            chargerFactures();
+            chargerFournisseurs();
+            
+            // If the supplier of this invoice is the currently selected one, update the right panel
+            FournisseurDto selectedSupplier = factureTable.getSelectionModel().getSelectedItem();
+            if (selectedSupplier != null && selectedSupplier.getFournisseur().equals(factureDto.getNomFournisseur())) {
+                refreshInvoicesForSelectedSupplier(selectedSupplier);
+            }
+
             resultTextArea.setText("Facture sauvegardée avec succès !");
-            // Les mises à jour des tables seront gérées par la méthode update() grâce au pattern Observer
-            // Optionnellement, effacer le message après quelques secondes
             new Thread(() -> {
                 try {
                     Thread.sleep(3000);
-                    // Exécuter sur le thread JavaFX
                     Platform.runLater(() -> {
                         resultTextArea.clear();
                     });
@@ -381,7 +410,6 @@ public class ViewController implements Observer {
             }).start();
         } catch (Exception e) {
             resultTextArea.setText("Erreur : " + e.getMessage());
-            // Effacer également le message d'erreur après quelques secondes
             new Thread(() -> {
                 try {
                     Thread.sleep(5000);
@@ -395,26 +423,85 @@ public class ViewController implements Observer {
         }
     }
 
-    // Méthode pour charger les factures depuis la base de données
     public void chargerFactures() {
         List<FactureDto> factures = factureController.getAllFactures();
-        ObservableList<FactureDto> facturesObservable = FXCollections.observableArrayList(factures);
-        produitTable.setItems(facturesObservable);
+        produitTable.getItems().clear();
+
+        // If there's a selected supplier, refresh their data
+        FournisseurDto selectedSupplier = factureTable.getSelectionModel().getSelectedItem();
+        if (selectedSupplier != null) {
+            refreshInvoicesForSelectedSupplier(selectedSupplier);
+        }
     }
 
     public void chargerFournisseurs() {
         boolean montrerImpayees = checkImpayees != null && checkImpayees.isSelected();
-        // Utiliser la nouvelle méthode qui évite les doublons de fournisseurs
         List<FournisseurDto> fournisseurs = factureController.getUniqueFournisseurs(!montrerImpayees);
         ObservableList<FournisseurDto> fournisseursObservable = FXCollections.observableArrayList(fournisseurs);
         factureTable.setItems(fournisseursObservable);
+        
+        if (customerLabel != null) {
+            customerLabel.setText("Client: Aucun sélectionné");
+        }
     }
 
-    // Méthode pour mettre à jour le montant total
     private void updateMontantTotal() {
         boolean montrerImpayees = checkImpayees != null && checkImpayees.isSelected();
         double montantTotal = factureController.calculerMontantTotal(!montrerImpayees);
         montantTotalLabel.setText(String.format("%.2f €", montantTotal));
+    }
+
+    /**
+     * Updates the button style based on the current payment status
+     */
+    private void updatePaymentButtonStyle() {
+        if (currentInvoicePaidStatus) {
+            // Green for paid
+            togglePaymentButton.setStyle("-fx-background-color: #10b981; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 12; -fx-min-width: 100;");
+            togglePaymentButton.setText("Payée");
+        } else {
+            // Gray for unpaid
+            togglePaymentButton.setStyle("-fx-background-color: #d1d5db; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 12; -fx-min-width: 100;");
+            togglePaymentButton.setText("Non payée");
+        }
+    }
+    
+    /**
+     * Reloads the invoice table with the current filter settings
+     */
+    private void reloadInvoiceTable() {
+        if (checkImpayees.isSelected()) {
+            // Only show unpaid invoices
+            List<FactureDto> factures = factureController.getFacturesByPayement(false);
+            List<FactureDto> facturesUniques = factures.stream()
+                    .distinct()
+                    .collect(Collectors.toList());
+            produitTable.setItems(FXCollections.observableArrayList(facturesUniques));
+        } else {
+            // Show all invoices
+            chargerFactures();
+        }
+    }
+
+    private void refreshInvoicesForSelectedSupplier(FournisseurDto selectedSupplier) {
+        List<FactureDto> factures = factureController.getFacturesForFournisseur(selectedSupplier.getId());
+        List<FactureDto> facturesUniques = factures.stream()
+                .distinct()
+                .collect(Collectors.toList());
+        produitTable.setItems(FXCollections.observableArrayList(facturesUniques));
+        
+        // Calculate and display only the unpaid invoices total
+        double unpaidTotal = facturesUniques.stream()
+                .filter(f -> !f.isEstPayer())
+                .mapToDouble(FactureDto::getMontant)
+                .sum();
+        montantTotalLabel.setText(String.format("%.2f €", unpaidTotal));
+        
+        // Count only unpaid invoices for the display
+        long unpaidCount = facturesUniques.stream()
+                .filter(f -> !f.isEstPayer())
+                .count();
+        nombreFacturesLabel.setText(String.valueOf(unpaidCount));
     }
 
     public void setController(FactureController factureController) {

@@ -125,6 +125,33 @@ public class DatabaseRepository {
     }
 
     public void sauvegarder(FournisseurDto fournisseur) {
+        // First check if supplier with this name already exists
+        String checkSql = "SELECT id FROM fournisseurs WHERE fournisseur = ?";
+        try (PreparedStatement checkStmt = connection.prepareStatement(checkSql)) {
+            checkStmt.setString(1, fournisseur.getFournisseur());
+            try (ResultSet rs = checkStmt.executeQuery()) {
+                if (rs.next()) {
+                    // Supplier already exists, update it instead of inserting a new one
+                    int existingId = rs.getInt("id");
+                    fournisseur.setId(existingId);
+                    
+                    // Update the supplier details
+                    String updateSql = "UPDATE fournisseurs SET address = ?, date = ?, estPayer = ? WHERE id = ?";
+                    try (PreparedStatement updateStmt = connection.prepareStatement(updateSql)) {
+                        updateStmt.setString(1, fournisseur.getAddress());
+                        updateStmt.setString(2, dateFormat.format(fournisseur.getDate()));
+                        updateStmt.setInt(3, fournisseur.isEstPayer() ? 1 : 0);
+                        updateStmt.setInt(4, existingId);
+                        updateStmt.executeUpdate();
+                    }
+                    return; // Exit early - we've updated the existing record
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        
+        // If we get here, the supplier doesn't exist, so insert a new one
         String sql = "INSERT INTO fournisseurs (fournisseur, address, date, estPayer) VALUES (?, ?, ?, ?)";
         try (PreparedStatement pstmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             pstmt.setString(1, fournisseur.getFournisseur());
@@ -154,13 +181,8 @@ public class DatabaseRepository {
             pstmt.setString(1, nomFournisseur);
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    int id = rs.getInt("id");
-                    // Mettre à jour l'adresse si elle est vide et que la nouvelle adresse ne l'est pas
-                    String existingAddress = rs.getString("address");
-                    if ((existingAddress == null || existingAddress.isEmpty())) {
-                        updateFournisseurAddress(id, existingAddress);
-                    }
-                    return id;
+                    // Supplier already exists, return its ID
+                    return rs.getInt("id");
                 } else {
                     // Create a new supplier
                     String insertSql = "INSERT INTO fournisseurs (fournisseur, address, date, estPayer) VALUES (?, ?, ?, ?)";
@@ -191,6 +213,22 @@ public class DatabaseRepository {
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, newAddress);
             pstmt.setInt(2, fournisseurId);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Updates the payment status of an invoice in the database
+     * @param invoiceId The ID of the invoice to update
+     * @param isPaid The new payment status (true for paid, false for unpaid)
+     */
+    public void updateInvoicePaymentStatus(int invoiceId, boolean isPaid) {
+        String sql = "UPDATE factures SET estPayer = ? WHERE id = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setInt(1, isPaid ? 1 : 0);
+            pstmt.setInt(2, invoiceId);
             pstmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -481,5 +519,13 @@ public class DatabaseRepository {
             e.printStackTrace();
         }
         return 0.0;
+    }
+
+    /**
+     * Returns the database connection for direct SQL operations
+     * @return The current database connection
+     */
+    public Connection getConnection() {
+        return this.connection;
     }
 }
