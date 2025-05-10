@@ -91,9 +91,8 @@ public class FactureController {
 
     /**
      * Récupère la liste des fournisseurs avec des noms uniques (sans doublons).
-     * 
      * @param estPaye Si true, privilégie les fournisseurs avec des factures payées.
-     *                Si false, privilégie les fournisseurs avec des factures non payées.
+     * Si false, privilégie les fournisseurs avec des factures non payées.
      * @return une liste de FournisseurDto avec des noms uniques
      */
     public List<FournisseurDto> getUniqueFournisseurs(boolean estPaye) {
@@ -102,7 +101,6 @@ public class FactureController {
 
     /**
      * Récupère toutes les factures associées à un fournisseur spécifique par son ID.
-     * 
      * @param fournisseurId L'ID du fournisseur dont on veut récupérer les factures
      * @return Une liste de FactureDto contenant toutes les factures du fournisseur
      */

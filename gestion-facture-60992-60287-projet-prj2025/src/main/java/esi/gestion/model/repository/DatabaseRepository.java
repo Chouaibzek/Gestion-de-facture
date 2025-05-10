@@ -10,7 +10,6 @@ import java.util.Date;
 import java.util.List;
 
 public class DatabaseRepository {
-
     private Connection connection;
     private SimpleDateFormat dateFormat;
 
@@ -36,14 +35,14 @@ public class DatabaseRepository {
                     "estPayer INTEGER, " +
                     "fournisseurId INTEGER, " +
                     "FOREIGN KEY (fournisseurId) REFERENCES fournisseurs(id))");
-            
+
             // Add fournisseurId column to factures table if it doesn't exist
             try {
                 stmt.execute("ALTER TABLE factures ADD COLUMN fournisseurId INTEGER");
             } catch (SQLException e) {
                 // Column might already exist, which is fine
             }
-            
+
             // Add address column to fournisseurs table if it doesn't exist
             try {
                 stmt.execute("ALTER TABLE fournisseurs ADD COLUMN address TEXT");
@@ -63,15 +62,15 @@ public class DatabaseRepository {
         try (Statement stmt = connection.createStatement()) {
             // Find invoices without supplier IDs
             ResultSet rs = stmt.executeQuery("SELECT f.id, s.id AS supplierId, s.fournisseur " +
-                                           "FROM factures f " +
-                                           "JOIN fournisseurs s ON s.fournisseur IN (SELECT DISTINCT fournisseur FROM fournisseurs) " +
-                                           "WHERE f.fournisseurId IS NULL OR f.fournisseurId = 0");
-            
+                    "FROM factures f " +
+                    "JOIN fournisseurs s ON s.fournisseur IN (SELECT DISTINCT fournisseur FROM fournisseurs) " +
+                    "WHERE f.fournisseurId IS NULL OR f.fournisseurId = 0");
+
             // Update each invoice with the appropriate supplier ID
             while (rs.next()) {
                 int invoiceId = rs.getInt("id");
                 int supplierId = rs.getInt("supplierId");
-                
+
                 // Update the invoice with the supplier ID
                 try (PreparedStatement updateStmt = connection.prepareStatement(
                         "UPDATE factures SET fournisseurId = ? WHERE id = ?")) {
@@ -99,23 +98,21 @@ public class DatabaseRepository {
 
     public void sauvegarder(FactureDto facture) {
         String dateStr = dateFormat.format(facture.getDate());
-        
+
         // If there's a supplier name but no ID, first find or create the supplier
         if (facture.getNomFournisseur() != null && !facture.getNomFournisseur().isEmpty() && facture.getFournisseurId() <= 0) {
             facture.setFournisseurId(findOrCreateFournisseur(facture.getNomFournisseur(), dateStr, facture.isEstPayer()));
         }
-        
+
         String sql = "INSERT INTO factures (montant, date, tva, estPayer, fournisseurId) VALUES (?, ?, ?, ?, ?)";
-        
         try (PreparedStatement pstmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             pstmt.setDouble(1, facture.getMontant());
             pstmt.setString(2, dateStr);
             pstmt.setInt(3, facture.getTva());
             pstmt.setInt(4, facture.isEstPayer() ? 1 : 0);
             pstmt.setInt(5, facture.getFournisseurId());
-            
             pstmt.executeUpdate();
-            
+
             // Get the generated ID
             try (ResultSet rs = pstmt.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -129,14 +126,13 @@ public class DatabaseRepository {
 
     public void sauvegarder(FournisseurDto fournisseur) {
         String sql = "INSERT INTO fournisseurs (fournisseur, address, date, estPayer) VALUES (?, ?, ?, ?)";
-
         try (PreparedStatement pstmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             pstmt.setString(1, fournisseur.getFournisseur());
             pstmt.setString(2, fournisseur.getAddress());
             pstmt.setString(3, dateFormat.format(fournisseur.getDate()));
             pstmt.setInt(4, fournisseur.isEstPayer() ? 1 : 0);
             pstmt.executeUpdate();
-            
+
             // Get the generated ID
             try (ResultSet rs = pstmt.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -153,12 +149,18 @@ public class DatabaseRepository {
      * @return The supplier ID
      */
     private int findOrCreateFournisseur(String nomFournisseur, String date, boolean estPayer) {
-        String sql = "SELECT id FROM fournisseurs WHERE fournisseur = ?";
+        String sql = "SELECT id, address FROM fournisseurs WHERE fournisseur = ?";
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, nomFournisseur);
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getInt("id");
+                    int id = rs.getInt("id");
+                    // Mettre à jour l'adresse si elle est vide et que la nouvelle adresse ne l'est pas
+                    String existingAddress = rs.getString("address");
+                    if ((existingAddress == null || existingAddress.isEmpty())) {
+                        updateFournisseurAddress(id, existingAddress);
+                    }
+                    return id;
                 } else {
                     // Create a new supplier
                     String insertSql = "INSERT INTO fournisseurs (fournisseur, address, date, estPayer) VALUES (?, ?, ?, ?)";
@@ -168,7 +170,6 @@ public class DatabaseRepository {
                         insertStmt.setString(3, date);
                         insertStmt.setInt(4, estPayer ? 1 : 0);
                         insertStmt.executeUpdate();
-                        
                         try (ResultSet insertRs = insertStmt.getGeneratedKeys()) {
                             if (insertRs.next()) {
                                 return insertRs.getInt(1);
@@ -183,34 +184,45 @@ public class DatabaseRepository {
         return -1; // Error case
     }
 
+    public void updateFournisseurAddress(int fournisseurId, String newAddress) {
+        if (newAddress == null || newAddress.isEmpty()) return;
+
+        String sql = "UPDATE fournisseurs SET address = ? WHERE id = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, newAddress);
+            pstmt.setInt(2, fournisseurId);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     public List<FournisseurDto> rechercher(String critere) {
         List<FournisseurDto> fournisseurs = new ArrayList<>();
-        String sql = "SELECT * FROM fournisseurs WHERE fournisseur LIKE '%" + critere + "%'";
-
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-
-            while (rs.next()) {
-                FournisseurDto fournisseur = new FournisseurDto();
-                fournisseur.setFournisseur(rs.getString("fournisseur"));
-                fournisseur.setAddress(rs.getString("address"));
-
-                // Récupérer la date comme String et la convertir
-                String dateStr = rs.getString("date");
-                if (dateStr != null && !dateStr.isEmpty()) {
-                    try {
-                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-                        Date date = format.parse(dateStr);
-                        fournisseur.setDate(date);
-                    } catch (Exception e) {
+        String sql = "SELECT * FROM fournisseurs WHERE fournisseur LIKE ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, "%" + critere + "%");
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    FournisseurDto fournisseur = new FournisseurDto();
+                    fournisseur.setId(rs.getInt("id")); // Définir l'ID
+                    fournisseur.setFournisseur(rs.getString("fournisseur"));
+                    fournisseur.setAddress(rs.getString("address"));
+                    String dateStr = rs.getString("date");
+                    if (dateStr != null && !dateStr.isEmpty()) {
+                        try {
+                            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                            Date date = format.parse(dateStr);
+                            fournisseur.setDate(date);
+                        } catch (Exception e) {
+                            fournisseur.setDate(new Date());
+                        }
+                    } else {
                         fournisseur.setDate(new Date());
                     }
-                } else {
-                    fournisseur.setDate(new Date());
+                    fournisseur.setEstPayer(rs.getBoolean("estPayer"));
+                    fournisseurs.add(fournisseur);
                 }
-
-                fournisseur.setEstPayer(rs.getBoolean("estPayer"));
-                fournisseurs.add(fournisseur);
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -220,33 +232,30 @@ public class DatabaseRepository {
 
     public List<FournisseurDto> rechercher(Date date) {
         List<FournisseurDto> fournisseurs = new ArrayList<>();
-        String dateStr = dateFormat.format(date);
-        String sql = "SELECT * FROM fournisseurs WHERE date = '" + dateStr + "'";
-
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-
-            while (rs.next()) {
-                FournisseurDto fournisseur = new FournisseurDto();
-                fournisseur.setFournisseur(rs.getString("fournisseur"));
-                fournisseur.setAddress(rs.getString("address"));
-
-                // Récupérer la date comme String et la convertir
-                String dateStrFromDB = rs.getString("date");
-                if (dateStrFromDB != null && !dateStrFromDB.isEmpty()) {
-                    try {
-                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-                        Date dateFromDB = format.parse(dateStrFromDB);
-                        fournisseur.setDate(dateFromDB);
-                    } catch (Exception e) {
+        String sql = "SELECT * FROM fournisseurs WHERE date = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, dateFormat.format(date));
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    FournisseurDto fournisseur = new FournisseurDto();
+                    fournisseur.setId(rs.getInt("id")); // Définir l'ID
+                    fournisseur.setFournisseur(rs.getString("fournisseur"));
+                    fournisseur.setAddress(rs.getString("address"));
+                    String dateStrFromDB = rs.getString("date");
+                    if (dateStrFromDB != null && !dateStrFromDB.isEmpty()) {
+                        try {
+                            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                            Date dateFromDB = format.parse(dateStrFromDB);
+                            fournisseur.setDate(dateFromDB);
+                        } catch (Exception e) {
+                            fournisseur.setDate(new Date());
+                        }
+                    } else {
                         fournisseur.setDate(new Date());
                     }
-                } else {
-                    fournisseur.setDate(new Date());
+                    fournisseur.setEstPayer(rs.getBoolean("estPayer"));
+                    fournisseurs.add(fournisseur);
                 }
-
-                fournisseur.setEstPayer(rs.getBoolean("estPayer"));
-                fournisseurs.add(fournisseur);
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -256,15 +265,12 @@ public class DatabaseRepository {
 
     public FournisseurDto rechercher(int id) {
         String sql = "SELECT * FROM fournisseurs WHERE id = " + id;
-
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
-
             if (rs.next()) {
                 FournisseurDto fournisseur = new FournisseurDto();
                 fournisseur.setFournisseur(rs.getString("fournisseur"));
                 fournisseur.setAddress(rs.getString("address"));
-
                 // Récupérer la date comme String et la convertir
                 String dateStr = rs.getString("date");
                 if (dateStr != null && !dateStr.isEmpty()) {
@@ -278,7 +284,6 @@ public class DatabaseRepository {
                 } else {
                     fournisseur.setDate(new Date());
                 }
-
                 fournisseur.setEstPayer(rs.getBoolean("estPayer"));
                 return fournisseur;
             }
@@ -290,15 +295,12 @@ public class DatabaseRepository {
 
     public FactureDto rechercherFacture(int id) {
         String sql = "SELECT * FROM factures WHERE id = " + id;
-
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
-
             if (rs.next()) {
                 FactureDto facture = new FactureDto();
                 facture.setId(rs.getInt("id"));
                 facture.setMontant(rs.getDouble("montant"));
-
                 // Récupérer la date comme String et la convertir
                 String dateStr = rs.getString("date");
                 if (dateStr != null && !dateStr.isEmpty()) {
@@ -312,7 +314,6 @@ public class DatabaseRepository {
                 } else {
                     facture.setDate(new Date());
                 }
-
                 facture.setTva(rs.getInt("tva"));
                 facture.setEstPayer(rs.getBoolean("estPayer"));
                 return facture;
@@ -326,17 +327,14 @@ public class DatabaseRepository {
     public List<FactureDto> checkPayementFacture(boolean check) {
         List<FactureDto> factures = new ArrayList<>();
         String sql = "SELECT f.*, s.fournisseur as nomFournisseur FROM factures f " +
-                     "LEFT JOIN fournisseurs s ON f.fournisseurId = s.id " +
-                     "WHERE f.estPayer = " + (check ? 1 : 0);
-
+                "LEFT JOIN fournisseurs s ON f.fournisseurId = s.id " +
+                "WHERE f.estPayer = " + (check ? 1 : 0);
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
-
             while (rs.next()) {
                 FactureDto facture = new FactureDto();
                 facture.setId(rs.getInt("id"));
                 facture.setMontant(rs.getDouble("montant"));
-
                 // Récupérer la date comme String et la convertir
                 String dateStr = rs.getString("date");
                 if (dateStr != null && !dateStr.isEmpty()) {
@@ -350,7 +348,6 @@ public class DatabaseRepository {
                 } else {
                     facture.setDate(new Date());
                 }
-
                 facture.setTva(rs.getInt("tva"));
                 facture.setEstPayer(rs.getBoolean("estPayer"));
                 facture.setFournisseurId(rs.getInt("fournisseurId"));
@@ -369,11 +366,9 @@ public class DatabaseRepository {
     public List<FactureDto> getFacturesForFournisseur(int fournisseurId) {
         List<FactureDto> factures = new ArrayList<>();
         String sql = "SELECT f.*, s.fournisseur as nomFournisseur FROM factures f " +
-                     "LEFT JOIN fournisseurs s ON f.fournisseurId = s.id " +
-                     "WHERE f.fournisseurId = ?";
-
+                "LEFT JOIN fournisseurs s ON f.fournisseurId = s.id " +
+                "WHERE f.fournisseurId = ?";
         System.out.println("Executing SQL query for supplier ID: " + fournisseurId);
-        
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setInt(1, fournisseurId);
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -381,7 +376,6 @@ public class DatabaseRepository {
                     FactureDto facture = new FactureDto();
                     facture.setId(rs.getInt("id"));
                     facture.setMontant(rs.getDouble("montant"));
-                    
                     // Convert the date
                     String dateStr = rs.getString("date");
                     if (dateStr != null && !dateStr.isEmpty()) {
@@ -395,13 +389,11 @@ public class DatabaseRepository {
                     } else {
                         facture.setDate(new Date());
                     }
-                    
                     facture.setTva(rs.getInt("tva"));
                     facture.setEstPayer(rs.getBoolean("estPayer"));
                     facture.setFournisseurId(fournisseurId);
                     facture.setNomFournisseur(rs.getString("nomFournisseur"));
                     factures.add(facture);
-                    
                     System.out.println("Found invoice ID " + facture.getId() + " for supplier ID " + fournisseurId);
                 }
             }
@@ -414,16 +406,13 @@ public class DatabaseRepository {
     public List<FournisseurDto> checkPayementFournisseur(boolean check) {
         List<FournisseurDto> fournisseurs = new ArrayList<>();
         String sql = "SELECT * FROM fournisseurs WHERE estPayer = " + (check ? 1 : 0);
-
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
-
             while (rs.next()) {
                 FournisseurDto fournisseur = new FournisseurDto();
                 fournisseur.setId(rs.getInt("id")); // Ensure ID is set
                 fournisseur.setFournisseur(rs.getString("fournisseur"));
                 fournisseur.setAddress(rs.getString("address"));
-
                 // Récupérer la date comme String et la convertir
                 String dateStr = rs.getString("date");
                 if (dateStr != null && !dateStr.isEmpty()) {
@@ -437,7 +426,6 @@ public class DatabaseRepository {
                 } else {
                     fournisseur.setDate(new Date());
                 }
-
                 fournisseur.setEstPayer(rs.getBoolean("estPayer"));
                 fournisseurs.add(fournisseur);
             }
@@ -449,10 +437,8 @@ public class DatabaseRepository {
 
     public double calculeMontantTotal(boolean check) {
         String sql = "SELECT SUM(montant + tva) FROM factures WHERE estPayer = " + (check ? 1 : 0);
-
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
-
             if (rs.next()) {
                 return rs.getDouble(1);
             }
@@ -465,10 +451,8 @@ public class DatabaseRepository {
     public double calculeMontantFournisseur(String fournisseur, boolean check) {
         // Version simplifiée sans jointure pour éviter l'erreur SQL
         String sql = "SELECT SUM(montant + tva) FROM factures WHERE estPayer = " + (check ? 1 : 0);
-
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
-
             if (rs.next()) {
                 return rs.getDouble(1);
             }
@@ -486,7 +470,6 @@ public class DatabaseRepository {
     public double calculateTotalAmountForSupplier(int supplierId) {
         // Ne faire la somme que de la colonne montant, sans ajouter la TVA
         String sql = "SELECT SUM(montant + (tva)) as total FROM factures WHERE fournisseurId = ?";
-        
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setInt(1, supplierId);
             try (ResultSet rs = pstmt.executeQuery()) {

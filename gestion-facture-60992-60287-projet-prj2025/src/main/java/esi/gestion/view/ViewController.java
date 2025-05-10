@@ -16,6 +16,7 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 
 import java.io.File;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -24,52 +25,36 @@ import java.util.stream.Collectors;
 public class ViewController implements Observer {
     @FXML
     private Label dropLabel;
-
     @FXML
     private TextArea resultTextArea;
-
     @FXML
     private TableView<FournisseurDto> factureTable;
-
     @FXML
     private TableView<FactureDto> produitTable;
-
     @FXML
     private TableColumn<FournisseurDto, String> colFournisseur;
-
     @FXML
     private TableColumn<FournisseurDto, Date> colId;
-
     @FXML
     private TableColumn<FournisseurDto, Boolean> colTVA;
-
     @FXML
     private TableColumn<FournisseurDto, String> colAdresse;
-
     @FXML
     private TableColumn<FactureDto, Integer> colProduitNom;
-
     @FXML
     private TableColumn<FactureDto, Date> colProduitPrix;
-
     @FXML
     private TableColumn<FactureDto, Double> colProduitQuantite;
-
     @FXML
     private TableColumn<FactureDto, Integer> colTva;
-
     @FXML
     private TableColumn<FactureDto, Boolean> colEstPaye;
-
     @FXML
     private Label montantTotalLabel;
-
     @FXML
     private TextField searchField;
-
     @FXML
     private Button searchButton;
-
     @FXML
     private CheckBox checkImpayees;
 
@@ -91,13 +76,11 @@ public class ViewController implements Observer {
         Platform.runLater(() -> {
             if (data instanceof String) {
                 String message = (String) data;
-
                 if (message.startsWith("IMPORT_SUCCESS:")) {
                     // Une facture a été importée avec succès
                     String path = message.substring(15);
                     String fileName = new File(path).getName();
                     resultTextArea.appendText("Facture " + fileName + " importée avec succès\n");
-
                     // Rafraîchir les données
                     chargerFactures();
                     chargerFournisseurs();
@@ -170,6 +153,24 @@ public class ViewController implements Observer {
         });
 
         colAdresse.setCellValueFactory(new PropertyValueFactory<>("address"));
+        colAdresse.setCellFactory(column -> new TableCell<FournisseurDto, String>() {
+            @Override
+            protected void updateItem(String address, boolean empty) {
+                super.updateItem(address, empty);
+                if (empty) {
+                    setText(null);
+                } else {
+                    setText(address == null || address.trim().isEmpty() ?
+                            "Adresse non spécifiée" : address.trim());
+                    // Appliquer un style différent pour les adresses non spécifiées
+                    if (address == null || address.trim().isEmpty()) {
+                        setStyle("-fx-text-fill: #999999; -fx-font-style: italic;");
+                    } else {
+                        setStyle("");
+                    }
+                }
+            }
+        });
 
         colTVA.setCellValueFactory(new PropertyValueFactory<>("estPayer"));
 
@@ -180,7 +181,6 @@ public class ViewController implements Observer {
         colProduitPrix.setCellFactory(column -> {
             return new TableCell<FactureDto, Date>() {
                 private SimpleDateFormat format = new SimpleDateFormat("EEE MMM dd yyyy");
-
                 @Override
                 protected void updateItem(Date item, boolean empty) {
                     super.updateItem(item, empty);
@@ -192,8 +192,8 @@ public class ViewController implements Observer {
                 }
             };
         });
-        colProduitPrix.setCellValueFactory(new PropertyValueFactory<>("date"));
 
+        colProduitPrix.setCellValueFactory(new PropertyValueFactory<>("date"));
         colProduitQuantite.setCellValueFactory(new PropertyValueFactory<>("montant"));
         colTva.setCellValueFactory(new PropertyValueFactory<>("tva"));
         colEstPaye.setCellValueFactory(new PropertyValueFactory<>("estPayer"));
@@ -226,7 +226,6 @@ public class ViewController implements Observer {
                 return;
             }
         }
-        
         // Fallback to old calculation if supplier ID not found
         double montantTotal = factureController.calculerMontantFournisseur(fournisseur, false);
         montantTotalLabel.setText(String.format("%.2f €", montantTotal));
@@ -237,22 +236,72 @@ public class ViewController implements Observer {
         searchButton.setOnAction(event -> {
             String critere = searchField.getText();
             if (critere != null && !critere.isEmpty()) {
-                List<FournisseurDto> resultats = factureController.rechercherFournisseurs(critere);
-                factureTable.setItems(FXCollections.observableArrayList(resultats));
+                try {
+                    // Essayer de parser la date (format attendu: dd/MM/yyyy)
+                    SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
+                    Date date = format.parse(critere);
+                    // Si c'est une date valide, rechercher par date
+                    List<FournisseurDto> resultatsFournisseurs = factureController.rechercherFournisseursByDate(date);
+                    // Éviter les doublons en utilisant un Set avec l'ID comme critère
+                    List<FournisseurDto> fournisseursUniques = resultatsFournisseurs.stream()
+                            .distinct()
+                            .collect(Collectors.toList());
+                    factureTable.setItems(FXCollections.observableArrayList(fournisseursUniques));
+                    // Effacer les factures précédentes
+                    produitTable.getItems().clear();
+                    // Pour le premier fournisseur trouvé, afficher ses factures
+                    if (!fournisseursUniques.isEmpty()) {
+                        FournisseurDto premierFournisseur = fournisseursUniques.get(0);
+                        List<FactureDto> facturesDuFournisseur = factureController.getFacturesForFournisseur(premierFournisseur.getId());
+                        // Éviter les doublons de factures
+                        List<FactureDto> facturesUniques = facturesDuFournisseur.stream()
+                                .distinct()
+                                .collect(Collectors.toList());
+                        produitTable.setItems(FXCollections.observableArrayList(facturesUniques));
+                        // Mettre à jour le montant total pour ce fournisseur
+                        updateMontantTotal(premierFournisseur.getId());
+                    }
+                } catch (ParseException e) {
+                    // Si ce n'est pas une date valide, rechercher par nom de fournisseur
+                    List<FournisseurDto> resultatsFournisseurs = factureController.rechercherFournisseurs(critere);
+                    // Éviter les doublons
+                    List<FournisseurDto> fournisseursUniques = resultatsFournisseurs.stream()
+                            .distinct()
+                            .collect(Collectors.toList());
+                    factureTable.setItems(FXCollections.observableArrayList(fournisseursUniques));
+                    // Effacer les factures précédentes
+                    produitTable.getItems().clear();
+                    // Pour le premier fournisseur trouvé, afficher ses factures
+                    if (!fournisseursUniques.isEmpty()) {
+                        FournisseurDto premierFournisseur = fournisseursUniques.get(0);
+                        List<FactureDto> facturesDuFournisseur = factureController.getFacturesForFournisseur(premierFournisseur.getId());
+                        // Éviter les doublons de factures
+                        List<FactureDto> facturesUniques = facturesDuFournisseur.stream()
+                                .distinct()
+                                .collect(Collectors.toList());
+                        produitTable.setItems(FXCollections.observableArrayList(facturesUniques));
+                        // Mettre à jour le montant total pour ce fournisseur
+                        updateMontantTotal(premierFournisseur.getId());
+                    }
+                }
             } else {
+                // Si le champ de recherche est vide, réinitialiser l'affichage
                 chargerFournisseurs();
+                chargerFactures();
             }
         });
 
-        // Configurer la case à cocher pour les factures impayées
+        // Configuration du checkImpayees...
         checkImpayees.setOnAction(event -> {
             boolean montrerImpayees = checkImpayees.isSelected();
-            // Utiliser la méthode qui évite les doublons de fournisseurs
             List<FournisseurDto> fournisseurs = factureController.getUniqueFournisseurs(!montrerImpayees);
             factureTable.setItems(FXCollections.observableArrayList(fournisseurs));
-
             List<FactureDto> factures = factureController.getFacturesByPayement(!montrerImpayees);
-            produitTable.setItems(FXCollections.observableArrayList(factures));
+            // Éviter les doublons de factures
+            List<FactureDto> facturesUniques = factures.stream()
+                    .distinct()
+                    .collect(Collectors.toList());
+            produitTable.setItems(FXCollections.observableArrayList(facturesUniques));
         });
     }
 
@@ -276,7 +325,6 @@ public class ViewController implements Observer {
             List<File> files = event.getDragboard().getFiles();
             // Vérifier si au moins un fichier PDF est présent
             boolean hasPdf = files.stream().anyMatch(file -> file.getName().toLowerCase().endsWith(".pdf"));
-
             if (hasPdf) {
                 event.acceptTransferModes(TransferMode.COPY);
             }
@@ -287,14 +335,12 @@ public class ViewController implements Observer {
     private void handleDragDropped(DragEvent event) {
         Dragboard db = event.getDragboard();
         boolean success = false;
-
         if (db.hasFiles()) {
             // Filtrer pour ne garder que les fichiers PDF
             List<String> pdfFiles = db.getFiles().stream()
                     .filter(file -> file.getName().toLowerCase().endsWith(".pdf"))
                     .map(File::getAbsolutePath)
                     .collect(Collectors.toList());
-
             if (!pdfFiles.isEmpty()) {
                 // Traiter tous les fichiers PDF en parallèle
                 resultTextArea.setText("Traitement de " + pdfFiles.size() + " fichiers...");
@@ -302,7 +348,6 @@ public class ViewController implements Observer {
                 success = true;
             }
         }
-
         event.setDropCompleted(success);
         event.consume();
     }
@@ -311,10 +356,8 @@ public class ViewController implements Observer {
         try {
             // Afficher uniquement un message simple indiquant que le traitement est en cours
             resultTextArea.setText("Traitement du fichier " + file.getName() + "...");
-
             // Utiliser le scanner OCR pour analyser le fichier
             FactureDto factureDto = factureController.importerFacture(file.getAbsolutePath());
-
             // Vérifier si le fournisseur a été correctement extrait
             if (factureDto == null) {
                 resultTextArea.setText("Erreur: Impossible de traiter la facture.");
@@ -323,9 +366,7 @@ public class ViewController implements Observer {
 
             // Afficher simplement un message de confirmation
             resultTextArea.setText("Facture sauvegardée avec succès !");
-
             // Les mises à jour des tables seront gérées par la méthode update() grâce au pattern Observer
-
             // Optionnellement, effacer le message après quelques secondes
             new Thread(() -> {
                 try {
@@ -338,7 +379,6 @@ public class ViewController implements Observer {
                     Thread.currentThread().interrupt();
                 }
             }).start();
-
         } catch (Exception e) {
             resultTextArea.setText("Erreur : " + e.getMessage());
             // Effacer également le message d'erreur après quelques secondes
