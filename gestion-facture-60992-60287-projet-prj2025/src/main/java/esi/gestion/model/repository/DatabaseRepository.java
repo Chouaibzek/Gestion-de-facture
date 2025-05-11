@@ -81,7 +81,6 @@ public class DatabaseRepository {
             }
         } catch (SQLException e) {
             // This might fail for various reasons (no data, etc.) which is fine
-            System.out.println("Note: Data migration skipped or completed");
         }
     }
 
@@ -338,66 +337,7 @@ public class DatabaseRepository {
         return fournisseurs;
     }
 
-    public FournisseurDto rechercher(int id) {
-        String sql = "SELECT * FROM fournisseurs WHERE id = " + id;
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            if (rs.next()) {
-                FournisseurDto fournisseur = new FournisseurDto();
-                fournisseur.setFournisseur(rs.getString("fournisseur"));
-                fournisseur.setAddress(rs.getString("address"));
-                // Récupérer la date comme String et la convertir
-                String dateStr = rs.getString("date");
-                if (dateStr != null && !dateStr.isEmpty()) {
-                    try {
-                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-                        Date date = format.parse(dateStr);
-                        fournisseur.setDate(date);
-                    } catch (Exception e) {
-                        fournisseur.setDate(new Date());
-                    }
-                } else {
-                    fournisseur.setDate(new Date());
-                }
-                fournisseur.setEstPayer(rs.getBoolean("estPayer"));
-                return fournisseur;
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
 
-    public FactureDto rechercherFacture(int id) {
-        String sql = "SELECT * FROM factures WHERE id = " + id;
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            if (rs.next()) {
-                FactureDto facture = new FactureDto();
-                facture.setId(rs.getInt("id"));
-                facture.setMontant(rs.getDouble("montant"));
-                // Récupérer la date comme String et la convertir
-                String dateStr = rs.getString("date");
-                if (dateStr != null && !dateStr.isEmpty()) {
-                    try {
-                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-                        Date date = format.parse(dateStr);
-                        facture.setDate(date);
-                    } catch (Exception e) {
-                        facture.setDate(new Date());
-                    }
-                } else {
-                    facture.setDate(new Date());
-                }
-                facture.setTva(rs.getInt("tva"));
-                facture.setEstPayer(rs.getBoolean("estPayer"));
-                return facture;
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
 
     public List<FactureDto> checkPayementFacture(boolean check) {
         List<FactureDto> factures = new ArrayList<>();
@@ -443,7 +383,6 @@ public class DatabaseRepository {
         String sql = "SELECT f.*, s.fournisseur as nomFournisseur FROM factures f " +
                 "LEFT JOIN fournisseurs s ON f.fournisseurId = s.id " +
                 "WHERE f.fournisseurId = ?";
-        System.out.println("Executing SQL query for supplier ID: " + fournisseurId);
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setInt(1, fournisseurId);
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -469,7 +408,6 @@ public class DatabaseRepository {
                     facture.setFournisseurId(fournisseurId);
                     facture.setNomFournisseur(rs.getString("nomFournisseur"));
                     factures.add(facture);
-                    System.out.println("Found invoice ID " + facture.getId() + " for supplier ID " + fournisseurId);
                 }
             }
         } catch (SQLException e) {
@@ -478,53 +416,8 @@ public class DatabaseRepository {
         return factures;
     }
 
-    public List<FournisseurDto> checkPayementFournisseur(boolean check) {
-        List<FournisseurDto> fournisseurs = new ArrayList<>();
-        String sql = "SELECT * FROM fournisseurs WHERE estPayer = " + (check ? 1 : 0);
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            while (rs.next()) {
-                FournisseurDto fournisseur = new FournisseurDto();
-                fournisseur.setId(rs.getInt("id")); // Ensure ID is set
-                fournisseur.setFournisseur(rs.getString("fournisseur"));
-                fournisseur.setAddress(rs.getString("address"));
-                // Récupérer la date comme String et la convertir
-                String dateStr = rs.getString("date");
-                if (dateStr != null && !dateStr.isEmpty()) {
-                    try {
-                        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-                        Date date = format.parse(dateStr);
-                        fournisseur.setDate(date);
-                    } catch (Exception e) {
-                        fournisseur.setDate(new Date());
-                    }
-                } else {
-                    fournisseur.setDate(new Date());
-                }
-                fournisseur.setEstPayer(rs.getBoolean("estPayer"));
-                fournisseurs.add(fournisseur);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return fournisseurs;
-    }
 
     public double calculeMontantTotal(boolean check) {
-        String sql = "SELECT SUM(montant + tva) FROM factures WHERE estPayer = " + (check ? 1 : 0);
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            if (rs.next()) {
-                return rs.getDouble(1);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return 0.0;
-    }
-
-    public double calculeMontantFournisseur(String fournisseur, boolean check) {
-        // Version simplifiée sans jointure pour éviter l'erreur SQL
         String sql = "SELECT SUM(montant + tva) FROM factures WHERE estPayer = " + (check ? 1 : 0);
         try (Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {

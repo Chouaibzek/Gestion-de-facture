@@ -11,10 +11,6 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.ButtonBar;
 import javafx.scene.input.DragEvent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
@@ -29,6 +25,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Controller class for the application's view.
+ * Handles user interface interactions, displays data, and implements the Observer pattern
+ * to receive updates from the model.
+ */
 public class ViewController implements Observer {
     @FXML
     private Label dropLabel;
@@ -75,6 +76,11 @@ public class ViewController implements Observer {
     private boolean currentInvoicePaidStatus = false;
     private FactureDto currentSelectedInvoice = null;
 
+    /**
+     * Initializes the view components.
+     * This method is automatically called by JavaFX after the FXML file is loaded.
+     * Sets up drag and drop functionality, table columns, and default UI states.
+     */
     public void initialize() {
         setupDragAndDrop();
         setupTableColumns();
@@ -91,14 +97,16 @@ public class ViewController implements Observer {
 
         // Initialize toggle payment button as disabled until an invoice is selected
         if (togglePaymentButton != null) {
-            togglePaymentButton.setDisable(true);
-            togglePaymentButton.setText("Sélectionnez une facture");
+            setToggleButtonDisabledState();
         }
-
     }
 
+    /**
+     * Initializes the view with data.
+     * This method is called after the controller is set.
+     * Loads suppliers, sets up event handlers, and clears the invoice table.
+     */
     public void init() {
-
         // Only load suppliers initially, invoices will be loaded when a supplier is selected
         chargerFournisseurs();
         setupEventHandlers();
@@ -109,6 +117,14 @@ public class ViewController implements Observer {
         nombreFacturesLabel.setText("0");
     }
 
+    /**
+     * Updates the view when notified of changes in the observed objects.
+     * Handles different types of notifications and updates the UI accordingly.
+     * This method is part of the Observer pattern implementation.
+     * 
+     * @param observable The observable object that triggered the update
+     * @param data The data passed from the observable object
+     */
     @Override
     public void update(Observable observable, Object data) {
         Platform.runLater(() -> {
@@ -168,6 +184,11 @@ public class ViewController implements Observer {
         });
     }
 
+    /**
+     * Sets up the table columns for both the supplier and invoice tables.
+     * Configures cell factories, cell value factories, and selection listeners.
+     * This method is responsible for the visual representation of data in the tables.
+     */
     private void setupTableColumns() {
         colFournisseur.setCellValueFactory(new PropertyValueFactory<>("fournisseur"));
 
@@ -177,7 +198,30 @@ public class ViewController implements Observer {
             return new javafx.beans.property.SimpleStringProperty(String.format("%.2f €", unpaidAmount));
         });
 
+        // Set up the payment status column for suppliers
         colTVA.setCellValueFactory(new PropertyValueFactory<>("estPayer"));
+        colTVA.setCellFactory(column -> new TableCell<FournisseurDto, Boolean>() {
+            @Override
+            protected void updateItem(Boolean item, boolean empty) {
+                super.updateItem(item, empty);
+
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                    setTooltip(null);
+                } else {
+                    setText(item ? "Toutes payées" : "Impayées");
+
+                    if (item) {
+                        setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-background-color: #10b981; -fx-background-radius: 4; -fx-padding: 2 8;"); // Green for paid
+                        setTooltip(new Tooltip("Toutes les factures de ce fournisseur sont payées"));
+                    } else {
+                        setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-background-color: #e11d48; -fx-background-radius: 4; -fx-padding: 2 8;"); // Red for unpaid
+                        setTooltip(new Tooltip("Ce fournisseur a des factures impayées"));
+                    }
+                }
+            }
+        });
 
         // Restore the address column to show the supplier's address
         colAdresse.setCellValueFactory(new PropertyValueFactory<>("address"));
@@ -196,16 +240,20 @@ public class ViewController implements Observer {
 
                 if (empty || item == null) {
                     setText(null);
+                    setStyle("");
+                    setTooltip(null);
                     setOnMouseClicked(null);
                 } else {
-                    // Display "Oui" or "Non" based on the payment status
-                    setText(item ? "Oui" : "Non");
+                    // Display payment status with action hint
+                    setText(item ? "Payée" : "Impayée");
 
                     // Set text color and background based on payment status
                     if (item) {
                         setStyle("-fx-text-fill: white; -fx-cursor: hand; -fx-font-weight: bold; -fx-background-color: #10b981; -fx-background-radius: 4; -fx-padding: 2 8;"); // Green for paid
+                        setTooltip(new Tooltip("Cliquez pour marquer comme impayée"));
                     } else {
                         setStyle("-fx-text-fill: white; -fx-cursor: hand; -fx-font-weight: bold; -fx-background-color: #e11d48; -fx-background-radius: 4; -fx-padding: 2 8;"); // Red for unpaid
+                        setTooltip(new Tooltip("Cliquez pour marquer comme payée"));
                     }
 
                     // Add click event handler to toggle payment status
@@ -240,9 +288,7 @@ public class ViewController implements Observer {
                             // Clear selection if this was the selected invoice
                             if (currentSelectedInvoice != null && currentSelectedInvoice.getId() == invoice.getId()) {
                                 currentSelectedInvoice = null;
-                                togglePaymentButton.setDisable(true);
-                                togglePaymentButton.setText("Sélectionnez une facture");
-                                togglePaymentButton.setStyle("-fx-background-color: #94a3b8; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-min-width: 120; -fx-padding: 8 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 3, 0, 0, 1); -fx-cursor: default;");
+                                setToggleButtonDisabledState();
                             }
                         }
                     });
@@ -291,7 +337,7 @@ public class ViewController implements Observer {
 
                 // Reset the selection
                 currentSelectedInvoice = null;
-                togglePaymentButton.setDisable(true);
+                setToggleButtonDisabledState();
             }
         });
 
@@ -307,39 +353,17 @@ public class ViewController implements Observer {
             } else {
                 // No selection, disable the buttons
                 currentSelectedInvoice = null;
-                togglePaymentButton.setDisable(true);
-
-                togglePaymentButton.setText("Sélectionnez une facture");
-                togglePaymentButton.setStyle("-fx-background-color: #94a3b8; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-min-width: 120; -fx-padding: 8 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 3, 0, 0, 1); -fx-cursor: default;");
+                setToggleButtonDisabledState();
             }
         });
     }
 
-    private void filtrerFacturesParFournisseurId(int fournisseurId) {
-        System.out.println("Filtering invoices for supplier ID: " + fournisseurId);
-        List<FactureDto> factures = factureController.getFacturesForFournisseur(fournisseurId);
-        System.out.println("Found " + factures.size() + " invoice(s) for this supplier");
-        ObservableList<FactureDto> facturesObservable = FXCollections.observableArrayList(factures);
-        produitTable.setItems(facturesObservable);
-    }
 
-    private void updateMontantTotal(int supplierId) {
-        double montantTotal = factureController.calculateTotalAmountForSupplier(supplierId);
-        montantTotalLabel.setText(String.format("%.2f €", montantTotal));
-    }
-
-    private void updateMontantTotal(String fournisseur) {
-        List<FournisseurDto> fournisseurs = factureController.getUniqueFournisseurs(false);
-        for (FournisseurDto f : fournisseurs) {
-            if (f.getFournisseur().equals(fournisseur)) {
-                updateMontantTotal(f.getId());
-                return;
-            }
-        }
-        double montantTotal = factureController.calculerMontantFournisseur(fournisseur, false);
-        montantTotalLabel.setText(String.format("%.2f €", montantTotal));
-    }
-
+    /**
+     * Sets up event handlers for UI components.
+     * Configures actions for the search button, toggle payment button, and unpaid invoices checkbox.
+     * These event handlers define the interactive behavior of the application.
+     */
     private void setupEventHandlers() {
         searchButton.setOnAction(event -> {
             String critere = searchField.getText();
@@ -427,9 +451,7 @@ public class ViewController implements Observer {
 
                     // Clear selection as the item is now removed
                     currentSelectedInvoice = null;
-                    togglePaymentButton.setDisable(true);
-                    togglePaymentButton.setText("Sélectionnez une facture");
-                    togglePaymentButton.setStyle("-fx-background-color: #94a3b8; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-min-width: 120; -fx-padding: 8 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 3, 0, 0, 1); -fx-cursor: default;");
+                    setToggleButtonDisabledState();
                 }
             }
         });
@@ -454,6 +476,11 @@ public class ViewController implements Observer {
         });
     }
 
+    /**
+     * Sets up drag and drop functionality for PDF files.
+     * Configures event handlers for drag over, drag entered, drag exited, and drag dropped events.
+     * This allows users to import invoices by dragging PDF files onto the application.
+     */
     private void setupDragAndDrop() {
         dropLabel.setOnDragOver(this::handleDragOver);
         dropLabel.setOnDragDropped(this::handleDragDropped);
@@ -465,6 +492,12 @@ public class ViewController implements Observer {
         });
     }
 
+    /**
+     * Handles the drag over event for PDF files.
+     * Checks if the dragged files include PDF files and accepts them for transfer.
+     * 
+     * @param event The drag event
+     */
     private void handleDragOver(DragEvent event) {
         if (event.getDragboard().hasFiles()) {
             List<File> files = event.getDragboard().getFiles();
@@ -476,6 +509,12 @@ public class ViewController implements Observer {
         event.consume();
     }
 
+    /**
+     * Handles the drag dropped event for PDF files.
+     * Processes the dropped PDF files and initiates the asynchronous import process.
+     * 
+     * @param event The drag event
+     */
     private void handleDragDropped(DragEvent event) {
         Dragboard db = event.getDragboard();
         boolean success = false;
@@ -494,69 +533,6 @@ public class ViewController implements Observer {
         event.consume();
     }
 
-    private void processFile(File file) {
-        try {
-            resultTextArea.setText("Traitement du fichier " + file.getName() + "...");
-            FactureDto factureDto = factureController.importerFacture(file.getAbsolutePath());
-            if (factureDto == null) {
-                resultTextArea.setText("Erreur: Impossible de traiter la facture.");
-                return;
-            }
-
-            // Save and refresh tables to show updated totals immediately
-            // Create a supplier DTO for the invoice if needed
-            FournisseurDto fournisseurDto = new FournisseurDto();
-            fournisseurDto.setFournisseur(factureDto.getNomFournisseur());
-            fournisseurDto.setId(factureDto.getFournisseurId());
-
-            factureController.sauvegarderFacture(factureDto, fournisseurDto);
-
-            // Force a complete refresh of all data
-            chargerFournisseurs();
-
-            // Get the current supplier after refresh
-            FournisseurDto selectedSupplier = factureTable.getSelectionModel().getSelectedItem();
-
-            // Update the invoice table and totals
-            if (selectedSupplier != null) {
-                // If a supplier is selected, refresh its invoices
-                refreshInvoicesForSelectedSupplier(selectedSupplier);
-            } else {
-                // If no supplier is selected, clear the invoice table
-                produitTable.getItems().clear();
-                montantTotalLabel.setText("0.00 €");
-                nombreFacturesLabel.setText("0");
-            }
-
-            // Explicitly refresh the table views to ensure UI updates
-            factureTable.refresh();
-            produitTable.refresh();
-
-            resultTextArea.setText("Facture sauvegardée avec succès !");
-            new Thread(() -> {
-                try {
-                    Thread.sleep(3000);
-                    Platform.runLater(() -> {
-                        resultTextArea.clear();
-                    });
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }).start();
-        } catch (Exception e) {
-            resultTextArea.setText("Erreur : " + e.getMessage());
-            new Thread(() -> {
-                try {
-                    Thread.sleep(5000);
-                    Platform.runLater(() -> {
-                        resultTextArea.clear();
-                    });
-                } catch (InterruptedException ex) {
-                    Thread.currentThread().interrupt();
-                }
-            }).start();
-        }
-    }
 
     public void chargerFactures() {
         // Only load invoices if a supplier is selected
@@ -612,24 +588,21 @@ public class ViewController implements Observer {
         }
     }
 
-    private void updateMontantTotal() {
-        boolean montrerImpayees = checkImpayees != null && checkImpayees.isSelected();
-        double montantTotal = factureController.calculerMontantTotal(!montrerImpayees);
-        montantTotalLabel.setText(String.format("%.2f €", montantTotal));
-    }
 
     /**
      * Updates the button style based on the current payment status
      */
     private void updatePaymentButtonStyle() {
         if (currentInvoicePaidStatus) {
-            // Green for paid
-            togglePaymentButton.setStyle("-fx-background-color: #10b981; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-min-width: 120; -fx-padding: 8 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 3, 0, 0, 1); -fx-cursor: hand;");
-            togglePaymentButton.setText("Payée");
+            // Green for paid - button will mark as unpaid
+            togglePaymentButton.setStyle("-fx-background-color: #10b981; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-min-width: 150; -fx-padding: 8 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 3, 0, 0, 1); -fx-cursor: hand;");
+            togglePaymentButton.setText("Marquer comme impayée");
+            togglePaymentButton.setTooltip(new Tooltip("Cliquez pour marquer cette facture comme impayée"));
         } else {
-            // Red for unpaid
-            togglePaymentButton.setStyle("-fx-background-color: #e11d48; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-min-width: 120; -fx-padding: 8 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 3, 0, 0, 1); -fx-cursor: hand;");
-            togglePaymentButton.setText("Non payée");
+            // Red for unpaid - button will mark as paid
+            togglePaymentButton.setStyle("-fx-background-color: #e11d48; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-min-width: 150; -fx-padding: 8 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 3, 0, 0, 1); -fx-cursor: hand;");
+            togglePaymentButton.setText("Marquer comme payée");
+            togglePaymentButton.setTooltip(new Tooltip("Cliquez pour marquer cette facture comme payée"));
         }
 
         // Refresh the supplier table to show updated payment status
@@ -639,25 +612,15 @@ public class ViewController implements Observer {
     }
 
     /**
-     * Reloads the invoice table with the current filter settings
+     * Sets the toggle payment button to its disabled state with appropriate styling
      */
-    private void reloadInvoiceTable() {
-        if (checkImpayees.isSelected()) {
-            // Only show unpaid invoices
-            List<FactureDto> factures = factureController.getFacturesByPayement(false);
-            List<FactureDto> facturesUniques = factures.stream()
-                    .distinct()
-                    .collect(Collectors.toList());
-            produitTable.setItems(FXCollections.observableArrayList(facturesUniques));
-        } else {
-            // Show all invoices
-            List<FactureDto> factures = factureController.getAllFactures();
-            List<FactureDto> facturesUniques = factures.stream()
-                    .distinct()
-                    .collect(Collectors.toList());
-            produitTable.setItems(FXCollections.observableArrayList(facturesUniques));
-        }
+    private void setToggleButtonDisabledState() {
+        togglePaymentButton.setDisable(true);
+        togglePaymentButton.setText("Sélectionnez une facture");
+        togglePaymentButton.setStyle("-fx-background-color: #94a3b8; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-min-width: 150; -fx-padding: 8 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 3, 0, 0, 1); -fx-opacity: 0.8; -fx-cursor: not-allowed;");
+        togglePaymentButton.setTooltip(new Tooltip("Sélectionnez d'abord une facture pour modifier son statut de paiement"));
     }
+
 
     private void refreshInvoicesForSelectedSupplier(FournisseurDto selectedSupplier) {
         List<FactureDto> factures = factureController.getFacturesForFournisseur(selectedSupplier.getId());
