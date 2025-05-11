@@ -1,167 +1,38 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="" />
-    <option name="SHOW_DIALOG" value="false" />
-    <option name="HIGHLIGHT_CONFLICTS" value="true" />
-    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
-    <option name="LAST_RESOLUTION" value="IGNORE" />
-  </component>
-  <component name="FileTemplateManagerImpl">
-    <option name="RECENT_TEMPLATES">
-      <list>
-        <option value="Class" />
-      </list>
-    </option>
-  </component>
-  <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
-  </component>
-  <component name="MavenImportPreferences">
-    <option name="generalSettings">
-      <MavenGeneralSettings>
-        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
-      </MavenGeneralSettings>
-    </option>
-  </component>
-  <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 5
-}</component>
-  <component name="ProjectId" id="2vRkaOxDbn5yzqYjJPso1yGxMyD" />
-  <component name="ProjectLevelVcsManager">
-    <ConfirmationsSetting value="2" id="Add" />
-  </component>
-  <component name="ProjectViewState">
-    <option name="hideEmptyMiddlePackages" value="true" />
-    <option name="showLibraryContents" value="true" />
-  </component>
-=======
-<?xml version="1.0" encoding="UTF-8"?>
-<project version="4">
-  <component name="AutoImportSettings">
-    <option name="autoReloadType" value="SELECTIVE" />
-  </component>
-  <component name="ChangeListManager">
-    <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="" />
-    <option name="SHOW_DIALOG" value="false" />
-    <option name="HIGHLIGHT_CONFLICTS" value="true" />
-    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
-    <option name="LAST_RESOLUTION" value="IGNORE" />
-  </component>
-  <component name="FileTemplateManagerImpl">
-    <option name="RECENT_TEMPLATES">
-      <list>
-        <option value="Class" />
-      </list>
-    </option>
-  </component>
-  <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
-  </component>
-  <component name="KubernetesApiPersistence"><![CDATA[{}]]></component>
-  <component name="KubernetesApiProvider"><![CDATA[{
-  "isMigrated": true
-}]]></component>
-  <component name="MavenImportPreferences">
-    <option name="generalSettings">
-      <MavenGeneralSettings>
-        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
-      </MavenGeneralSettings>
-    </option>
-  </component>
-  <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 5
-=======
-<?xml version="1.0" encoding="UTF-8"?>
-<project version="4">
-  <component name="AutoImportSettings">
-    <option name="autoReloadType" value="SELECTIVE" />
-  </component>
-  <component name="ChangeListManager">
-    <list default="true" id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/observer/Observable.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/observer/Observer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.idea/encodings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.idea/misc.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.idea/vcs.xml" beforeDir="false" />
+    <list default="true" id="58cb32e6-daa0-4da2-9e89-96e22e090c83" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/external-data/database.db" beforeDir="false" afterPath="$PROJECT_DIR$/external-data/database.db" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/FactureScannerApp.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/controller/FactureController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/Facture.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/dto/FactureDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/dto/FactureDto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/model/repository/DatabaseRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/model/repository/DatabaseRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/esi/gestion/view/ViewController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/facture_epure2.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/facture_epure2.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/esi/gestion/view.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
-  <component name="FileTemplateManagerImpl">
-    <option name="RECENT_TEMPLATES">
-      <list>
-        <option value="Class" />
-        <option value="Interface" />
-      </list>
-    </option>
-  </component>
   <component name="Git.Settings">
-    <option name="RECENT_BRANCH_BY_REPOSITORY">
-      <map>
-        <entry key="$PROJECT_DIR$/.." value="main" />
-      </map>
-    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
-  <component name="KubernetesApiPersistence">{}</component>
-  <component name="KubernetesApiProvider">{
-  &quot;isMigrated&quot;: true
-}</component>
-  <component name="MavenImportPreferences">
-    <option name="generalSettings">
-      <MavenGeneralSettings>
-        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
-      </MavenGeneralSettings>
-    </option>
-  </component>
-  <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 5
->>>>>>> Chouaib-60992
-}</component>
-  <component name="ProjectId" id="2vRkaOxDbn5yzqYjJPso1yGxMyD" />
-  <component name="ProjectLevelVcsManager">
-    <ConfirmationsSetting value="2" id="Add" />
-  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "customColor": "",
+  "associatedIndex": 5
+}]]></component>
+  <component name="ProjectId" id="2wwedu0p2yToQTJwRsxGY1dU8R7" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-<<<<<<< HEAD
->>>>>>> bc94d21e489cd849396dad4f32f6193f81109b2d
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "Application.FactureScannerApp.executor": "Run",
-    "Maven.gestion-facture-60992-60287-projet-prj2025 [org.openjfx:javafx-maven-plugin:0.0.8:run].executor": "Run",
+    "JUnit.FactureDtoTest.executor": "Run",
+    "JUnit.FournisseurDtoTest.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-<<<<<<< HEAD
     "git-widget-placeholder": "main",
-=======
-    "git-widget-placeholder": "60287-Ilias",
->>>>>>> bc94d21e489cd849396dad4f32f6193f81109b2d
-    "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/choua/4prj1d-d122-60287-60992/gestion-facture-60992-60287-projet-prj2025",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -169,99 +40,42 @@
     "nodejs_package_manager_path": "npm",
     "vue.rearranger.settings.migration": "true"
   }
-<<<<<<< HEAD
 }]]></component>
-  <component name="SharedIndexes">
-    <attachedChunks>
-      <set>
-        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.23654.189" />
-        <option value="bundled-js-predefined-d6986cc7102b-822845ee3bb5-JavaScript-IU-243.23654.189" />
-      </set>
-    </attachedChunks>
-  </component>
-  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
-  <component name="TaskManager">
-    <task active="true" id="Default" summary="Default task">
-      <changelist id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="" />
-      <created>1744115339097</created>
-      <option name="number" value="Default" />
-      <option name="presentableId" value="Default" />
-      <updated>1744115339097</updated>
-      <workItem from="1744115340248" duration="395000" />
-      <workItem from="1744373611379" duration="3135000" />
-      <workItem from="1745582466805" duration="1866000" />
-      <workItem from="1746091315262" duration="83000" />
-      <workItem from="1746539919949" duration="102000" />
-      <workItem from="1746540033105" duration="301000" />
-      <workItem from="1746541043157" duration="6000" />
-    </task>
-    <servers />
-  </component>
-  <component name="TypeScriptGeneratedFilesManager">
-    <option name="version" value="3" />
-  </component>
-  <component name="Vcs.Log.Tabs.Properties">
-    <option name="TAB_STATES">
-      <map>
-        <entry key="MAIN">
-          <value>
-            <State>
-              <option name="FILTERS">
-                <map>
-                  <entry key="branch">
-                    <value>
-                      <list>
-                        <option value="origin/60287-Ilias" />
-                      </list>
-                    </value>
-                  </entry>
-                </map>
-              </option>
-            </State>
-          </value>
-        </entry>
-      </map>
-    </option>
-  </component>
-=======
-}]]></component>
-=======
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.FactureScannerApp.executor&quot;: &quot;Run&quot;,
-    &quot;Maven.gestion-facture-60992-60287-projet-prj2025 [org.openjfx:javafx-maven-plugin:0.0.8:run].executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;Chouaib-60992&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/choua/4prj1d-d122-60287-60992/gestion-facture-60992-60287-projet-prj2025&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
-  }
-}</component>
->>>>>>> Chouaib-60992
-  <component name="RunManager">
-    <configuration name="FactureScannerApp" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="esi.gestion.FactureScannerApp" />
+  <component name="RunManager" selected="JUnit.FournisseurDtoTest">
+    <configuration name="FactureDtoTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="gestion-facture-60992-60287-projet-prj2025" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="esi.gestion.*" />
+          <option name="PATTERN" value="esi.gestion.model.dto.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
+      <option name="PACKAGE_NAME" value="esi.gestion.model.dto" />
+      <option name="MAIN_CLASS_NAME" value="esi.gestion.model.dto.FactureDtoTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="FournisseurDtoTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="gestion-facture-60992-60287-projet-prj2025" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="esi.gestion.model.dto.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="esi.gestion.model.dto" />
+      <option name="MAIN_CLASS_NAME" value="esi.gestion.model.dto.FournisseurDtoTest" />
+      <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Application.FactureScannerApp" />
+        <item itemvalue="JUnit.FournisseurDtoTest" />
+        <item itemvalue="JUnit.FactureDtoTest" />
       </list>
     </recent_temporary>
   </component>
@@ -276,51 +90,16 @@
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="18fb73af-813d-43ae-abbf-8d66e76ff841" name="Changes" comment="" />
-      <created>1744115339097</created>
+      <changelist id="58cb32e6-daa0-4da2-9e89-96e22e090c83" name="Changes" comment="" />
+      <created>1746957155252</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1744115339097</updated>
-      <workItem from="1744115340248" duration="395000" />
-      <workItem from="1744373611379" duration="3135000" />
-      <workItem from="1745433949295" duration="17510000" />
-      <workItem from="1745582089536" duration="4720000" />
-<<<<<<< HEAD
-=======
-      <workItem from="1746542018656" duration="5058000" />
-      <workItem from="1746549766893" duration="1177000" />
->>>>>>> Chouaib-60992
+      <updated>1746957155252</updated>
+      <workItem from="1746957157184" duration="3412000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
-  <component name="Vcs.Log.Tabs.Properties">
-    <option name="TAB_STATES">
-      <map>
-        <entry key="MAIN">
-          <value>
-            <State>
-              <option name="FILTERS">
-                <map>
-                  <entry key="branch">
-                    <value>
-                      <list>
-                        <option value="origin/60287-Ilias" />
-                      </list>
-                    </value>
-                  </entry>
-                </map>
-              </option>
-            </State>
-          </value>
-        </entry>
-      </map>
-    </option>
-  </component>
-<<<<<<< HEAD
->>>>>>> bc94d21e489cd849396dad4f32f6193f81109b2d
-=======
->>>>>>> Chouaib-60992
 </project>
