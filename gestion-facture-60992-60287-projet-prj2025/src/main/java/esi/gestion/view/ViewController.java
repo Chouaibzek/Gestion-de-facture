@@ -86,7 +86,7 @@ public class ViewController implements Observer {
         setupTableColumns();
 
         if (customerLabel != null) {
-            customerLabel.setText("Client: Aucun sélectionné");
+            customerLabel.setText("Fournisseur: Aucun sélectionné");
         }
 
         // Set the checkbox to be unchecked by default and disabled until a supplier is selected
@@ -293,7 +293,7 @@ public class ViewController implements Observer {
         factureTable.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, newValue) -> {
             if (newValue != null) {
                 // Update the customer label with the selected supplier name
-                customerLabel.setText("Client: " + newValue.getFournisseur());
+                customerLabel.setText("Fournisseur: " + newValue.getFournisseur());
 
                 // Enable the checkbox when a supplier is selected
                 if (checkImpayees != null) {
@@ -312,7 +312,7 @@ public class ViewController implements Observer {
                 togglePaymentButton.setDisable(true);
             } else {
                 // Reset customer label when no supplier is selected
-                customerLabel.setText("Client: Aucun sélectionné");
+                customerLabel.setText("Fournisseur: Aucun sélectionné");
 
                 // Disable the checkbox when no supplier is selected
                 if (checkImpayees != null) {
@@ -592,13 +592,13 @@ public class ViewController implements Observer {
             } else {
                 // If there are no suppliers, reset the customer label
                 if (customerLabel != null) {
-                    customerLabel.setText("Client: Aucun sélectionné");
+                    customerLabel.setText("Fournisseur: Aucun sélectionné");
                 }
             }
         } else {
             // If no supplier was selected, reset the customer label
             if (customerLabel != null) {
-                customerLabel.setText("Client: Aucun sélectionné");
+                customerLabel.setText("Fournisseur: Aucun sélectionné");
             }
         }
     }

@@ -152,6 +152,8 @@ Lors de la réalisation des tests fonctionnels, nous avons constatés les probl�
 
 - Le format de la date n'est pas celui souhaité.
 
+- Quand on fait une recherche et qu'on clique sur un fournisseur et qu'on change le statut, tous les autres fournisseurs qui ne sont pas liés à la recherche réapparaissent.
+
 ## Retrospective
 
 Nous avons constaté les différences suivantes entre le diagramme de classes imaginé au départ et l'implémentation réalisée :
