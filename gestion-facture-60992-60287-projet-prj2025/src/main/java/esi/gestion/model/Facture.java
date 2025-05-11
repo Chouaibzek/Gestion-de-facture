@@ -81,7 +81,7 @@ public class Facture implements Observable {
         String sql = "SELECT f.*, s.fournisseur as nomFournisseur FROM factures f " +
                 "LEFT JOIN fournisseurs s ON f.fournisseurId = s.id";
         List<FactureDto> result = new ArrayList<>();
-        
+
         try (Statement stmt = repository.getConnection().createStatement();
              java.sql.ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
@@ -91,7 +91,7 @@ public class Facture implements Observable {
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        
+
         return result;
     }
 
@@ -99,19 +99,19 @@ public class Facture implements Observable {
         FactureDto facture = new FactureDto();
         facture.setId(rs.getInt("id"));
         facture.setMontant(rs.getDouble("montant"));
-        
+
         String dateStr = rs.getString("date");
         parseAndSetDate(facture, dateStr);
-        
+
         facture.setTva(rs.getInt("tva"));
         facture.setEstPayer(rs.getBoolean("estPayer"));
         facture.setFournisseurId(rs.getInt("fournisseurId"));
-        
+
         String nomFournisseur = rs.getString("nomFournisseur");
         if (nomFournisseur != null) {
             facture.setNomFournisseur(nomFournisseur);
         }
-        
+
         return facture;
     }
 
@@ -183,16 +183,16 @@ public class Facture implements Observable {
 
     public List<FournisseurDto> getUniqueFournisseurs(boolean estPaye) {
         List<FournisseurDto> allFournisseurs = getAllFournisseurs();
-        
+
         Map<String, FournisseurDto> uniqueFournisseurs = new java.util.HashMap<>();
-        
+
         allFournisseurs.stream()
             .filter(f -> f.isEstPayer() == estPaye)
             .forEach(f -> uniqueFournisseurs.put(f.getFournisseur(), f));
-        
-        allFournisseurs.forEach(f -> 
+
+        allFournisseurs.forEach(f ->
             uniqueFournisseurs.putIfAbsent(f.getFournisseur(), f));
-        
+
         // Calculate unpaid total for each supplier
         List<FournisseurDto> result = new ArrayList<>(uniqueFournisseurs.values());
         for (FournisseurDto fournisseur : result) {
@@ -203,19 +203,35 @@ public class Facture implements Observable {
                 .sum();
             fournisseur.setTotalUnpaidAmount(unpaidTotal);
         }
-        
+
         return result;
     }
-    
+
     /**
      * Updates the payment status of an invoice in the database
      * @param invoice The invoice with the updated payment status
      */
     public void updatePaymentStatus(FactureDto invoice) {
         repository.updateInvoicePaymentStatus(invoice.getId(), invoice.isEstPayer());
+
+        // Check if all invoices for this supplier are paid and update supplier status if needed
+        updateSupplierPaymentStatusIfAllPaid(invoice.getFournisseurId());
+
         notifyObservers("PAYMENT_STATUS_CHANGE");
     }
-    
+
+    /**
+     * Checks if all invoices for a supplier are paid and updates the supplier's payment status accordingly
+     * @param supplierId The ID of the supplier to check
+     */
+    public void updateSupplierPaymentStatusIfAllPaid(int supplierId) {
+        boolean allPaid = repository.areAllInvoicesPaidForSupplier(supplierId);
+        repository.updateSupplierPaymentStatus(supplierId, allPaid);
+
+        // Notify observers about the supplier payment status change
+        notifyObservers("SUPPLIER_PAYMENT_STATUS_CHANGE");
+    }
+
     public List<FactureDto> getFacturesForFournisseur(int fournisseurId) {
         return repository.getFacturesForFournisseur(fournisseurId);
     }
@@ -227,7 +243,7 @@ public class Facture implements Observable {
         dto.setTva((int) this.tva);
         dto.setEstPayer(this.estPayer);
         dto.setNomFournisseur(this.fournisseur);
-        
+
         if (this.date != null && !this.date.isEmpty()) {
             try {
                 SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
@@ -247,7 +263,7 @@ public class Facture implements Observable {
         dto.setFournisseur(this.fournisseur);
         dto.setEstPayer(this.estPayer);
         dto.setAddress(this.adresseFournisseur);
-        
+
         if (this.date != null && !this.date.isEmpty()) {
             try {
                 SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");

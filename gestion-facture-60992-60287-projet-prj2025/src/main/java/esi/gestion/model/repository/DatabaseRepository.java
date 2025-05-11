@@ -134,7 +134,7 @@ public class DatabaseRepository {
                     // Supplier already exists, update it instead of inserting a new one
                     int existingId = rs.getInt("id");
                     fournisseur.setId(existingId);
-                    
+
                     // Update the supplier details
                     String updateSql = "UPDATE fournisseurs SET address = ?, date = ?, estPayer = ? WHERE id = ?";
                     try (PreparedStatement updateStmt = connection.prepareStatement(updateSql)) {
@@ -150,7 +150,7 @@ public class DatabaseRepository {
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        
+
         // If we get here, the supplier doesn't exist, so insert a new one
         String sql = "INSERT INTO fournisseurs (fournisseur, address, date, estPayer) VALUES (?, ?, ?, ?)";
         try (PreparedStatement pstmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -230,6 +230,43 @@ public class DatabaseRepository {
             pstmt.setInt(1, isPaid ? 1 : 0);
             pstmt.setInt(2, invoiceId);
             pstmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Checks if all invoices for a supplier are paid
+     * @param supplierId The ID of the supplier to check
+     * @return true if all invoices are paid, false otherwise
+     */
+    public boolean areAllInvoicesPaidForSupplier(int supplierId) {
+        String sql = "SELECT COUNT(*) FROM factures WHERE fournisseurId = ? AND estPayer = 0";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setInt(1, supplierId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    int unpaidCount = rs.getInt(1);
+                    return unpaidCount == 0;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    /**
+     * Updates the payment status of a supplier in the database
+     * @param supplierId The ID of the supplier to update
+     * @param isPaid The new payment status (true for paid, false for unpaid)
+     */
+    public void updateSupplierPaymentStatus(int supplierId, boolean isPaid) {
+        String sql = "UPDATE fournisseurs SET estPayer = ? WHERE id = ?";
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setInt(1, isPaid ? 1 : 0);
+            pstmt.setInt(2, supplierId);
+            int rowsAffected = pstmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
         }
