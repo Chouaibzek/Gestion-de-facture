@@ -9,6 +9,13 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * The {@code DatabaseRepository} class is responsible for managing interactions
+ * with a SQLite database that stores supplier and invoice information.
+ * <p>
+ * It handles the initialization of tables, data migration, insert/update operations,
+ * data retrieval, and total amount calculations.
+ */
 public class DatabaseRepository {
     private Connection connection;
     private SimpleDateFormat dateFormat;
@@ -95,6 +102,13 @@ public class DatabaseRepository {
         }
     }
 
+    /**
+     * Saves a facture to the database, either by updating an existing one if it already exists,
+     * or inserting a new one if it doesn't.
+     * If the facture doesn't have a supplier ID set, it will first find or create one based on the
+     * supplier name and date.
+     * @param facture The facture to save.
+     */
     public void sauvegarder(FactureDto facture) {
         String dateStr = dateFormat.format(facture.getDate());
 
@@ -123,6 +137,11 @@ public class DatabaseRepository {
         }
     }
 
+    /**
+     * Saves a supplier to the database, either by updating an existing one if it already exists,
+     * or inserting a new one if it doesn't.
+     * @param fournisseur The supplier to save.
+     */
     public void sauvegarder(FournisseurDto fournisseur) {
         // First check if supplier with this name already exists
         String checkSql = "SELECT id FROM fournisseurs WHERE fournisseur = ?";
