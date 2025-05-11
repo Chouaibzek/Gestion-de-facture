@@ -67,44 +67,6 @@ public class FactureController {
     }
 
     /**
-     * Saves an invoice and its associated supplier to the database.
-     * 
-     * @param factureDto The invoice data to save
-     * @param fournisseurDto The supplier data to save
-     */
-    public void sauvegarderFacture(FactureDto factureDto, FournisseurDto fournisseurDto) {
-        factureModel.sauvegarder(factureDto, fournisseurDto);
-    }
-
-    /**
-     * Retrieves all invoices from the database.
-     * 
-     * @return A list of all invoices
-     */
-    public List<FactureDto> getAllFactures() {
-        return factureModel.getAllFactures();
-    }
-
-    /**
-     * Retrieves all suppliers from the database.
-     * 
-     * @return A list of all suppliers
-     */
-    public List<FournisseurDto> getAllFournisseurs() {
-        return factureModel.getAllFournisseurs();
-    }
-
-    /**
-     * Retrieves invoices filtered by payment status.
-     * 
-     * @param estPaye True to get paid invoices, false to get unpaid invoices
-     * @return A list of invoices matching the payment status
-     */
-    public List<FactureDto> getFacturesByPayement(boolean estPaye) {
-        return factureModel.getFacturesByPayement(estPaye);
-    }
-
-    /**
      * Searches for suppliers by name criteria.
      * 
      * @param critere The search criteria (supplier name)
@@ -122,27 +84,6 @@ public class FactureController {
      */
     public List<FournisseurDto> rechercherFournisseursByDate(Date date) {
         return factureModel.rechercherFournisseursByDate(date);
-    }
-
-    /**
-     * Calculates the total amount of all invoices with the specified payment status.
-     * 
-     * @param estPaye True to calculate total for paid invoices, false for unpaid invoices
-     * @return The total amount
-     */
-    public double calculerMontantTotal(boolean estPaye) {
-        return factureModel.calculerMontantTotal(estPaye);
-    }
-
-    /**
-     * Calculates the total amount of invoices for a specific supplier with the specified payment status.
-     * 
-     * @param fournisseur The name of the supplier
-     * @param estPaye True to calculate total for paid invoices, false for unpaid invoices
-     * @return The total amount for the supplier
-     */
-    public double calculerMontantFournisseur(String fournisseur, boolean estPaye) {
-        return factureModel.calculerMontantFournisseur(fournisseur, estPaye);
     }
 
     /**
@@ -172,16 +113,6 @@ public class FactureController {
      */
     public List<FactureDto> getFacturesForFournisseur(int fournisseurId) {
         return factureModel.getFacturesForFournisseur(fournisseurId);
-    }
-
-    /**
-     * Calculates the total amount for all invoices of a supplier.
-     * 
-     * @param fournisseurId The supplier ID
-     * @return The total amount for the supplier
-     */
-    public double calculateTotalAmountForSupplier(int fournisseurId) {
-        return factureModel.calculateTotalAmountForSupplier(fournisseurId);
     }
 
     /**

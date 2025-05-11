@@ -224,19 +224,6 @@ public class DatabaseRepository {
         return -1; // Error case
     }
 
-    public void updateFournisseurAddress(int fournisseurId, String newAddress) {
-        if (newAddress == null || newAddress.isEmpty()) return;
-
-        String sql = "UPDATE fournisseurs SET address = ? WHERE id = ?";
-        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setString(1, newAddress);
-            pstmt.setInt(2, fournisseurId);
-            pstmt.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
     /**
      * Updates the payment status of an invoice in the database
      * @param invoiceId The ID of the invoice to update

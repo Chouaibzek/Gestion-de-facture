@@ -33,7 +33,7 @@
             <padding>
                 <Insets bottom="15" left="15" right="15" top="15" />
             </padding>
-            <Label fx:id="customerLabel" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2563eb; -fx-padding: 0 0 8 0; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 1, 0, 0, 1);" text="Client: Aucun sélectionné" />
+            <Label fx:id="customerLabel" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2563eb; -fx-padding: 0 0 8 0; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 1, 0, 0, 1);" text="Fournisseur: Aucun sélectionné" />
             <TableView fx:id="produitTable" VBox.vgrow="ALWAYS" style="-fx-background-color: white; -fx-border-color: #cbd5e1; -fx-border-radius: 10; -fx-background-radius: 10; -fx-table-cell-border-color: #e2e8f0; -fx-padding: 5; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2); -fx-control-inner-background: white; -fx-control-inner-background-alt: #f8fafc;">
                 <columns>
                     <TableColumn fx:id="colProduitNom" text="ID" minWidth="50" />
